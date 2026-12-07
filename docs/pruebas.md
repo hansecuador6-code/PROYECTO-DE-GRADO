@@ -218,7 +218,29 @@ Checklist para una revisión antes de entregar. Marca solo lo que hayas visto.
 Ejecutar en el SQL Editor **después** de aplicar el esquema, en un proyecto de
 pruebas (no en producción con datos reales).
 
-### 5.1 Estructura
+### 6.0 Resultado real en el proyecto Supabase
+
+Ejecutado el 2026-12-07 con el esquema aplicado por la API de administración:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Migraciones 001–007 | Aplicadas sin errores |
+| Tablas | 19 |
+| Funciones | 17 |
+| Vistas | 5 |
+| RLS | 19 de 19 tablas |
+| Login real (correo + contraseña) | HTTP 200, token emitido |
+| `GET /rest/v1/productos` con JWT | 7 productos demo visibles |
+| `GET /rest/v1/perfiles` con JWT | Solo el perfil propio |
+| `rpc/resumen_dashboard` | HTTP 200 con métricas |
+| `POST` y `DELETE` de producto (admin) | 201 / 204 |
+| `GET` con la publishable key sin sesión | 401 (RLS) |
+
+Fallo encontrado y corregido en esta prueba: las tablas no tenían `GRANT` para el
+rol `authenticated`, así que RLS nunca llegaba a evaluarse y PostgREST devolvía
+`42501 permission denied`. Se agregó `007_permisos.sql` y se volvió a verificar.
+
+### 6.1 Estructura
 
 ```sql
 select table_name from information_schema.tables
@@ -229,32 +251,36 @@ select count(*) from pg_policies where schemaname = 'public';
 -- Debe ser > 0
 ```
 
-### 5.2 Venta descuenta stock
+### 6.2 Venta descuenta stock
 
 ```sql
 select stock from public.productos where codigo = 'BEB-001';
 -- anota el valor
 select public.confirmar_venta(
   '[{"producto_id":"<uuid>","cantidad":2}]'::jsonb,
-  1, null, 0, 15
+  1::smallint, null::uuid, 0::numeric, 15::numeric
 );
 select stock from public.productos where codigo = 'BEB-001';
 -- debe haber bajado 2
 ```
 
-### 5.3 No se puede sobrevender
+> Los tipos se escriben explícitos (`::smallint`, `::uuid`, `::numeric`) porque un
+> literal `1` es `integer` y PostgreSQL no lo convierte solo a `smallint` al elegir
+> la función. PostgREST sí hace la conversión, por eso el cliente no necesita casts.
+
+### 6.3 No se puede sobrevender
 
 En dos sesiones simultáneas, vender más que el stock:
 
 ```sql
 select public.confirmar_venta(
   '[{"producto_id":"<uuid>","cantidad":9999}]'::jsonb,
-  1, null, 0, 15
+  1::smallint, null::uuid, 0::numeric, 15::numeric
 );
 -- ERROR: Stock insuficiente para ...
 ```
 
-### 5.4 RLS
+### 6.4 RLS
 
 Con un JWT de encargado (desde el cliente):
 
@@ -265,7 +291,7 @@ select * from public.ventas;
 select * from public.gastos;
 ```
 
-### 5.5 Caja
+### 6.5 Caja
 
 ```sql
 select public.abrir_caja(20, 'prueba');
@@ -273,7 +299,7 @@ select public.abrir_caja(20, 'prueba');
 -- ERROR: ya existe una caja abierta para este usuario
 ```
 
-### 5.6 Dinero sin float
+### 6.6 Dinero sin float
 
 ```sql
 select data_type, numeric_precision, numeric_scale
@@ -287,10 +313,12 @@ select data_type, numeric_precision, numeric_scale
 
 ## 7. Pruebas pendientes (requieren entorno real)
 
-Estas no se ejecutaron porque el esquema aún no está aplicado en Supabase o porque
-necesitan dos sesiones:
+Ya ejecutado contra Supabase: aplicación del esquema, login real, lectura y
+escritura con RLS, RPC del dashboard y bloqueo anónimo.
 
-- [ ] E2E autenticado con Supabase real (venta completa).
+Pendiente:
+
+- [ ] E2E autenticado en navegador (venta completa por la interfaz).
 - [ ] Concurrencia: dos navegadores vendiendo el último producto.
 - [ ] Restauración de un respaldo `pg_dump`.
 - [ ] Edge Function `admin-usuarios` desplegada: crear usuario y enlace.

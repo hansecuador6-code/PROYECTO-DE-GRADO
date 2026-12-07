@@ -74,6 +74,7 @@ El script es idempotente: puedes ejecutarlo otra vez sin borrar datos.
    004_vistas.sql
    005_storage.sql
    006_ajustes.sql
+   007_permisos.sql
    ```
 
    Anota en cuál falla y el mensaje exacto. Los dos puntos más sensibles son el

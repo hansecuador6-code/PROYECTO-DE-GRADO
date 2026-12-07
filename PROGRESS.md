@@ -158,31 +158,56 @@ Enlace: <https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.
 - Se agregó `supabase/diagnostico.sql` para que el usuario revise el estado real de
   su proyecto (tablas, RLS, funciones, permisos, buckets).
 
+### 12. Esquema aplicado en Supabase
+
+Con un Personal Access Token proporcionado por el usuario se ejecutó
+`supabase/aplicar-todo.sql` contra el proyecto real mediante la API de
+administración (`scripts/aplicar-supabase.mjs`).
+
+| Comprobación | Resultado |
+| --- | --- |
+| Tablas | 19 |
+| Funciones | 17 |
+| Vistas | 5 |
+| RLS | 19 de 19 |
+| Datos demo | 7 productos, 3 categorías, 1 proveedor |
+| Login real | HTTP 200 |
+| `productos` con JWT | visible |
+| `perfiles` con JWT | solo el propio |
+| `resumen_dashboard` | HTTP 200 |
+| Alta/baja de producto como admin | 201 / 204 |
+| Anónimo sin sesión | 401 |
+
+**Fallo encontrado y corregido:** el primer login funcionaba pero toda consulta
+devolvía `42501 permission denied`. Faltaban los `GRANT` de tabla para el rol
+`authenticated`; RLS no llegaba a evaluarse. Se agregó `007_permisos.sql`
+(`grant select/insert/update/delete` a `authenticated`, `revoke` a `anon` y
+`alter default privileges`) y se volvió a aplicar. Tras el cambio, todas las
+operaciones funcionan.
+
+El token de administración se usó solo en memoria, no se guardó en el repositorio
+ni en archivos del proyecto.
+
 ---
 
 ## Pendiente inmediato
 
-1. **Aplicar el esquema en Supabase** (requiere acceso al panel o credenciales DDL):
-
-   ```
-   SQL Editor → pegar supabase/aplicar-todo.sql → Run
-   ```
-
-2. Crear el primer usuario en Authentication y asignarle `rol_id = 1`.
+1. ~~Aplicar el esquema en Supabase~~ **Hecho** el 2026-12-07 con la API de
+   administración: 19 tablas, 17 funciones, 5 vistas y RLS en las 19 tablas.
+2. ~~Crear el primer usuario administrador~~ **Hecho**: `hansecuador6@gmail.com`
+   con `rol_id = 1`. La contraseña temporal se entregó por chat; debe cambiarse.
 3. Desplegar la Edge Function `admin-usuarios` para crear cuentas desde la interfaz.
-4. Compilar el instalador (`npm run dist`) y probar la app en un equipo limpio.
-5. Ejecutar las pruebas E2E y registrar el resultado.
-6. Publicar: GitHub Pages requiere GitHub Pro en repositorio privado; alternativa
-   documentada en `docs/publicacion.md`.
-7. Cargar el `.exe` en GitHub Releases.
-8. Facturación SRI: integrar certificado, firma y servicio de autorización cuando
+4. Probar el flujo completo en navegador: login → producto → compra → venta →
+   caja → reporte.
+5. Probar la instalación y desinstalación del `.exe` en un equipo limpio.
+6. Cargar capturas reales en los manuales.
+7. Facturación SRI: integrar certificado, firma y servicio de autorización cuando
    el establecimiento lo disponga.
 
 ## Bloqueos conocidos
 
-- Sin `service_role`, contraseña de base de datos ni token de Supabase no es
-  posible aplicar migraciones ni crear usuarios desde este entorno.
-- GitHub Pages en repositorio privado exige plan Pro; si no se dispone de él, el
-  repositorio debe hacerse público o usar otro hosting estático.
+- La Edge Function `admin-usuarios` aún no está desplegada; mientras tanto, las
+  cuentas nuevas se crean desde el panel de Supabase (Authentication → Users).
 - La autorización del SRI no puede simularse: depende de un certificado digital y
   de la firma electrónica del contribuyente.
+- El instalador no está firmado con certificado de código.

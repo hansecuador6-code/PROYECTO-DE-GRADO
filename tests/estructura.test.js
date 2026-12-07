@@ -53,6 +53,7 @@ test("las migraciones y el script consolidado existen", () => {
   assert.deepEqual(migraciones.sort(), [
     "001_esquema.sql", "002_funciones.sql", "003_rls.sql",
     "004_vistas.sql", "005_storage.sql", "006_ajustes.sql",
+    "007_permisos.sql",
   ]);
   const todo = leer("supabase/aplicar-todo.sql");
   for (const rpc of ["confirmar_venta", "confirmar_compra", "abrir_caja", "cerrar_caja",

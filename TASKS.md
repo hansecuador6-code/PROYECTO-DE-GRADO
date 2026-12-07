@@ -26,9 +26,13 @@ Leyenda: `[x]` hecho y verificado · `[~]` escrito pero no verificado en entorno
 - [x] Script consolidado `supabase/aplicar-todo.sql` generado.
 - [x] `seed_demo.sql` y `limpiar_demo.sql`.
 - [x] Buckets `documentos` y `logos` con políticas.
-- [ ] [!] Aplicar el esquema en el proyecto Supabase (SQL Editor).
-- [ ] [!] Crear el primer usuario administrador.
-- [ ] [!] Desplegar la Edge Function `admin-usuarios`.
+- [x] Esquema aplicado en el proyecto Supabase (19 tablas, 17 funciones, 5 vistas).
+- [x] RLS verificado: 19/19 tablas, anónimo recibe 401.
+- [x] `007_permisos.sql`: GRANT para `authenticated` (corrige 42501).
+- [x] Primer usuario administrador creado y con `rol_id = 1`.
+- [x] Datos demo cargados (7 productos, 3 categorías, 1 proveedor).
+- [x] Login real y operaciones REST/RPC verificadas.
+- [ ] Desplegar la Edge Function `admin-usuarios`.
 
 ## 3. Frontend
 

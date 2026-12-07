@@ -23,7 +23,7 @@ usan el mismo backend en Supabase (PostgreSQL + Auth + Storage + RLS).
 | Pruebas unitarias (`node:test`) | 25/25 en verde |
 | Pruebas E2E (Playwright) | Configuradas; requieren navegador instalado |
 | Instalador `.exe` | Compilado y publicado en [Releases v1.0.0](https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.0) |
-| Aplicación del esquema en el proyecto Supabase | **Pendiente**: ejecutar el SQL en el panel |
+| Aplicación del esquema en el proyecto Supabase | **Aplicado y verificado** (19 tablas, 17 funciones, 5 vistas, RLS 19/19) |
 | Facturación electrónica SRI | Módulo preparado; autorización real pendiente de certificado |
 
 El detalle cronológico está en [PROGRESS.md](PROGRESS.md), las tareas en
@@ -142,7 +142,7 @@ npm run dist    # instalador NSIS en dist/
 │  └─ vendor/                 # Supabase JS, Chart.js, jsPDF, XLSX
 ├─ assets/                    # logo SVG, iconos PNG/ICO
 ├─ supabase/
-│  ├─ migrations/             # 001..006 (fuente de verdad)
+│  ├─ migrations/             # 001..007 (fuente de verdad)
 │  ├─ aplicar-todo.sql        # generado por npm run sql
 │  ├─ seed_demo.sql
 │  ├─ limpiar_demo.sql

@@ -392,6 +392,12 @@ usuario que consulta.
 
 La escritura de stock, totales y estados se hace exclusivamente por RPC.
 
+> RLS decide **qué filas** se ven, pero primero el rol necesita permiso sobre la
+> tabla. La migración `007_permisos.sql` concede `select/insert/update/delete` a
+> `authenticated`, retira el acceso de `anon` y deja los `alter default privileges`
+> para tablas futuras. Sin esos `GRANT`, PostgREST responde
+> `42501 permission denied` aunque el login sea correcto.
+
 ---
 
 ## Numeración
@@ -414,7 +420,7 @@ npm run sql
 
 # orden de ejecución manual en Supabase
 001_esquema.sql → 002_funciones.sql → 003_rls.sql
-→ 004_vistas.sql → 005_storage.sql → 006_ajustes.sql
+→ 004_vistas.sql → 005_storage.sql → 006_ajustes.sql → 007_permisos.sql
 ```
 
 - Todo es idempotente: se puede volver a ejecutar.
