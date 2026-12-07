@@ -166,7 +166,7 @@ npm run e2e:imagen   # sube y quita la foto de un producto
 │  ├─ pages/                  # un archivo por módulo
 │  ├─ app.js                  # router, shell, sesión, realtime
 │  └─ vendor/                 # Supabase JS, Chart.js, jsPDF, XLSX
-├─ assets/                    # logo SVG, iconos PNG/ICO
+├─ assets/                    # logo SVG, cultura (SVG propios), iconos PNG/ICO
 ├─ supabase/
 │  ├─ migrations/             # 001..007 (fuente de verdad)
 │  ├─ aplicar-todo.sql        # generado por npm run sql
@@ -200,6 +200,7 @@ seguridad; la base de datos es la última línea.
 - [Manual del administrador](docs/manual-administrador.md) · [Manual del encargado](docs/manual-encargado.md)
 - [Casos de uso](docs/casos-de-uso.md) · [Pruebas](docs/pruebas.md)
 - [Publicación web](docs/publicacion.md) · [Aplicación de escritorio](docs/aplicacion-escritorio.md)
+- [Sistema visual](docs/diseno.md)
 
 ---
 

@@ -61,5 +61,12 @@ fase: frontend operativo + endurecimiento Electron
 [2026-12-07] OK  · Release v1.0.3 publicada con .exe, .blockmap y latest.yml; digest verificado
 [2026-12-07] OK  · electron-updater detecta 1.0.3 desde 1.0.2 y 1.0.1; descarga con hash correcto
 [2026-12-07] OK  · Web publicada sirve version.json 1.0.3
+[2026-12-07] OK  · Rediseño visual: sistema de variables con paleta afroesmeraldeña (css/styles.css)
+[2026-12-07] OK  · Fuentes libres dentro del proyecto (Young Serif, Manrope) con licencias OFL
+[2026-12-07] OK  · Recursos SVG propios: logo, banda de tejido, rombos, marimba y palmera
+[2026-12-07] OK  · Gráficos y avisos del panel y de caja con la nueva paleta (sin cambiar lógica)
+[2026-12-07] OK  · 30/30 unitarias y 12/12 de interfaz tras el rediseño
+[2026-12-07] OK  · Capturas reales con administrador en escritorio y celular (docs/capturas/rediseno)
+[2026-12-07] OK  · Detector de Impeccable: sin alertas salvo un falso positivo documentado
 [2026-12-07] PEND · Concurrencia, respaldo/restauración e instalador en equipo limpio
 [2026-12-07] INFO · SRI: módulo preparado; autorización real depende de certificado y firma externos

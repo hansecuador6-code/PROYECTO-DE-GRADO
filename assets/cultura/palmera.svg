@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" aria-hidden="true">
+  <defs>
+    <path id="hoja" d="M0 0 Q48 -42 118 -30 Q64 -16 0 0 Z"/>
+  </defs>
+  <path d="M96 252 Q106 180 98 112 L106 112 Q114 180 104 252 Z" fill="#F4E8D0" fill-opacity=".85"/>
+  <g fill="#F4E8D0" fill-opacity=".85" transform="translate(101 112)">
+    <use href="#hoja" transform="rotate(-165)"/>
+    <use href="#hoja" transform="rotate(-125)"/>
+    <use href="#hoja" transform="rotate(-85)"/>
+    <use href="#hoja" transform="rotate(-45)"/>
+    <use href="#hoja" transform="rotate(-10)"/>
+    <use href="#hoja" transform="rotate(20) scale(.9)"/>
+  </g>
+</svg>

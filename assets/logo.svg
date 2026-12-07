@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Bar Escolar">
-  <rect width="64" height="64" rx="15" fill="#16324F"/>
-  <path d="M18 24h28l-3.2 22a6 6 0 0 1-5.9 5H27.1a6 6 0 0 1-5.9-5L18 24z" fill="#FFFFFF" opacity=".95"/>
-  <path d="M14 24h36" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
-  <path d="M22 17c0 2.4 2 2.6 2 5M32 15c0 2.4 2 2.6 2 5M42 17c0 2.4 2 2.6 2 5"
-        stroke="#7FA6FF" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-  <rect x="24" y="34" width="16" height="9" rx="2" fill="#16A34A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bar Escolar">
+  <rect width="64" height="64" rx="16" fill="#173F35"/>
+  <rect x="13" y="20" width="6" height="24" rx="3" fill="#E9A23B"/>
+  <rect x="22" y="14" width="6" height="36" rx="3" fill="#E9A23B"/>
+  <rect x="31" y="10" width="6" height="44" rx="3" fill="#F4E8D0"/>
+  <rect x="40" y="14" width="6" height="36" rx="3" fill="#E9A23B"/>
+  <rect x="49" y="20" width="6" height="24" rx="3" fill="#E9A23B"/>
+  <rect x="14" y="49" width="36" height="2.5" rx="1.25" fill="#F4E8D0" opacity=".7"/>
 </svg>

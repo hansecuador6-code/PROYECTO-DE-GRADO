@@ -32,12 +32,12 @@
 
     cont.innerHTML = `
       ${r.caja_abierta ? `
-        <div class="alert d-flex align-items-center gap-2 border-0 shadow-sm mb-3" style="background:#EFF6FF;color:#1E40AF">
+        <div class="alert d-flex align-items-center gap-2 border-0 shadow-sm mb-3" style="background:#E4E9F0;color:#0F2033">
           <i class="bi bi-cash-stack fs-5"></i>
           <div class="small"><strong>Caja abierta.</strong> Recuerda registrar los movimientos y cerrarla al final del turno.</div>
           <a class="btn btn-sm btn-primary ms-auto" href="#/caja">Ir a caja</a>
         </div>` : `
-        <div class="alert d-flex align-items-center gap-2 border-0 shadow-sm mb-3" style="background:#FFFBEB;color:#92400E">
+        <div class="alert d-flex align-items-center gap-2 border-0 shadow-sm mb-3" style="background:#FBEFD6;color:#6E440C">
           <i class="bi bi-exclamation-triangle fs-5"></i>
           <div class="small"><strong>No tienes caja abierta.</strong> Ábrela antes de registrar ventas para que se contabilicen.</div>
           <a class="btn btn-sm btn-outline-primary ms-auto" href="#/caja">Abrir caja</a>
@@ -143,13 +143,13 @@
           datasets: [{
             label: "Ventas",
             data: serie.map((d) => d.total),
-            borderColor: "#2563EB",
-            backgroundColor: "rgba(37, 99, 235, .10)",
+            borderColor: "#172C46",
+            backgroundColor: "rgba(23, 44, 70, .10)",
             fill: true,
             tension: .35,
             borderWidth: 2,
             pointRadius: 2.5,
-            pointBackgroundColor: "#2563EB",
+            pointBackgroundColor: "#172C46",
           }],
         },
         options: {
@@ -165,7 +165,7 @@
             y: {
               beginAtZero: true,
               ticks: { callback: (v) => `$${v}` },
-              grid: { color: "#F1F2F4" },
+              grid: { color: "#EFE5D1" },
               border: { display: false },
             },
             x: { grid: { display: false }, border: { display: false } },
@@ -183,7 +183,7 @@
           labels: top.map((t) => t.nombre),
           datasets: [{
             data: top.map((t) => Number(t.cantidad)),
-            backgroundColor: ["#2563EB", "#16A34A", "#16324F", "#60A5FA", "#34D399"],
+            backgroundColor: ["#172C46", "#E9A23B", "#173F35", "#A83D32", "#2F6B57"],
             borderWidth: 0,
             hoverOffset: 4,
           }],

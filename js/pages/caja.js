@@ -77,7 +77,7 @@
             <div><div class="etiqueta">Saldo esperado</div><div class="valor">${money(t.esperado)}</div><div class="nota">Inicial + ingresos − egresos</div></div>
           </div></div>` : `
           <div class="col-12"><div class="card"><div class="card-body d-flex flex-wrap align-items-center gap-3">
-            <div class="icono" style="width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#FFFBEB;color:#D97706;font-size:1.4rem">
+            <div class="icono" style="width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#FBEFD6;color:#9A5F12;font-size:1.4rem">
               <i class="bi bi-safe"></i>
             </div>
             <div>

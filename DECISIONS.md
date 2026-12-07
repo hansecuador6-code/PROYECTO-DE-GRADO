@@ -251,5 +251,24 @@ corrección, y la web publicada tampoco debe quedar desactualizada.
 necesarios con `contextBridge`; el renderer sigue sin acceso a Node.
 
 **Consecuencias:** publicar una versión exige adjuntar el `.exe`, el `.blockmap`
-y `latest.yml` al Release. El portable no se autoactualiza y el instalador no
+y `latest.yml` al Release.
+
+---
+
+## D-19 · Identidad visual afroesmeraldeña como sistema, no como decoración
+
+**Contexto:** el proyecto pidió una identidad propia inspirada en Esmeraldas, sin
+convertir el sistema administrativo en un afiche.
+
+**Decisión:** un sistema de variables CSS con la paleta solicitada, dos fuentes
+libres guardadas dentro del proyecto y cuatro recursos SVG propios. Los nombres de
+clases y variables antiguas se conservan como alias. La cultura aparece en el
+menú, el logo y el inicio de sesión; las pantallas de trabajo no llevan
+decoración. Se evitaron efectos de estilo "galería" (cristal, degradados,
+animaciones de scroll) porque una herramienta de uso diario debe ser rápida y
+legible. Se documentó en `docs/diseno.md`.
+
+**Consecuencias:** cambiar la paleta es editar `:root`. Los gráficos tienen colores
+fijos en JavaScript y hay que actualizarlos a mano. Los elementos culturales deben
+ser validados por personas de la comunidad antes de presentarlos como oficiales. El portable no se autoactualiza y el instalador no
 está firmado, así que SmartScreen puede advertir.
