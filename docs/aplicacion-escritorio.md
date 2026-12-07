@@ -98,8 +98,8 @@ Resultado típico:
 
 ```
 dist/
-├─ Bar Escolar Setup 1.0.0.exe
-├─ Bar Escolar 1.0.0.exe
+├─ Bar Escolar Setup 1.0.1.exe
+├─ Bar Escolar 1.0.1.exe
 ├─ latest.yml
 └─ win-unpacked/
 ```

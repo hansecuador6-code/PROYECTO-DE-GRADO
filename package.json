@@ -1,6 +1,6 @@
 {
   "name": "bar-escolar",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Sistema de gestión para el bar escolar: ventas, inventario, caja, compras, reportes y facturación interna.",
   "author": "Hans Ecuador",

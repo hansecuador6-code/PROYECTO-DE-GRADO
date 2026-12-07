@@ -76,25 +76,25 @@ npm run dist
 Salida esperada en `dist/`:
 
 ```
-Bar Escolar Setup 1.0.0.exe
-Bar Escolar 1.0.0.exe        (portable, si usas dist:portable)
+Bar Escolar Setup 1.0.1.exe
+Bar Escolar 1.0.1.exe        (portable, si usas dist:portable)
 latest.yml
 ```
 
 ### 3.2 Crear el Release
 
 1. GitHub → **Releases → Draft a new release**.
-2. Tag: `v1.0.0`, título: `Bar Escolar 1.0.0`.
+2. Tag: `v1.0.1`, título: `Bar Escolar 1.0.1`.
 3. Describe los cambios.
-4. Adjunta `Bar Escolar Setup 1.0.0.exe`.
+4. Adjunta `Bar Escolar Setup 1.0.1.exe`.
 5. **Publish release**.
 
 Desde la terminal, con `gh` autenticado en la cuenta correcta:
 
 ```bash
-gh release create v1.0.0 "dist/Bar Escolar Setup 1.0.0.exe" \
-  --title "Bar Escolar 1.0.0" \
-  --notes "Primera versión estable"
+gh release create v1.0.1 "dist/Bar Escolar Setup 1.0.1.exe" \
+  --title "Bar Escolar 1.0.1" \
+  --notes "Corrige el menú del encargado y actualiza el instalador"
 ```
 
 > En este entorno `gh` está autenticado con otra cuenta; usa la interfaz web o
@@ -108,19 +108,23 @@ gh release create v1.0.0 "dist/Bar Escolar Setup 1.0.0.exe" \
 4. Desinstala y confirma que no quedan datos de usuario en `AppData` (la app no los
    crea salvo la preferencia de tamaño de ventana).
 
-### 3.4 Release v1.0.0 (publicado)
+### 3.4 Releases publicados
+
+**v1.0.1 (actual)**
 
 | Dato | Valor |
 | --- | --- |
-| Página | <https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.0> |
-| Archivo | `Bar-Escolar-Setup-1.0.0.exe` |
-| Tamaño | 102 741 555 bytes |
-| SHA-256 | `d1c68364f47a12b1262dafd23127e74b5c735227bafc08b0a819dadc5812db4b` |
+| Página | <https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.1> |
+| Archivo | `Bar-Escolar-Setup-1.0.1.exe` |
+| Tamaño | 102 741 585 bytes |
+| SHA-256 | `1c3f7679e7f78e1a24e7b50350196d042905ff3d953eba72761bf12f8b601a52` |
 
-GitHub verificó el mismo `sha256` al subir el archivo. Para comprobarlo en Windows:
+**v1.0.0** queda como histórica; no incluye la corrección del menú del encargado.
+
+Para comprobar el archivo en Windows:
 
 ```powershell
-Get-FileHash "Bar-Escolar-Setup-1.0.0.exe" -Algorithm SHA256
+Get-FileHash "Bar-Escolar-Setup-1.0.1.exe" -Algorithm SHA256
 ```
 
 El instalador no está firmado con certificado de código; SmartScreen puede advertir.

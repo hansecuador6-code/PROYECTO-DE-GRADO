@@ -213,6 +213,15 @@ ni en archivos del proyecto.
   publicable ya no se puede crear una cuenta; `signup` responde
   `422 signup_disabled`. El login y la recuperación siguen funcionando.
 
+### 14. Instalador 1.0.1
+
+Se recompiló el instalador para incluir la corrección del menú del encargado.
+
+- Artefacto: `dist/Bar Escolar Setup 1.0.1.exe` — **102 741 585 bytes**.
+- SHA-256: `1c3f7679e7f78e1a24e7b50350196d042905ff3d953eba72761bf12f8b601a52`.
+- Se comprobó que `app.asar` contiene el `js/app.js` corregido.
+- Release `v1.0.1` publicada; `v1.0.0` queda como histórica.
+
 ---
 
 ## Pendiente inmediato
