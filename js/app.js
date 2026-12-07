@@ -1,87 +1,428 @@
-// Prueba mínima de conexión + autenticación con Supabase.
+/* Arranque, navegación y ciclo de sesión. */
+(function () {
+  const UI = window.BE.ui;
+  const Auth = window.BE.Auth;
+  const Pages = window.Pages || (window.Pages = {});
+  const esc = window.BE.fmt.esc;
 
-const estado = document.getElementById("estadoConexion");
-const mensaje = document.getElementById("mensaje");
-const form = document.getElementById("formAuth");
+  const NAV = [
+    {
+      grupo: "Operación",
+      items: [
+        { ruta: "dashboard", icono: "bi-speedometer2", titulo: "Dashboard", sub: "Resumen del bar en tiempo real", roles: ["admin", "encargado"] },
+        { ruta: "ventas", icono: "bi-cart3", titulo: "Ventas", sub: "Punto de venta e historial", roles: ["admin", "encargado"] },
+        { ruta: "caja", icono: "bi-cash-stack", titulo: "Caja", sub: "Apertura, movimientos y cierre", roles: ["admin", "encargado"] },
+        { ruta: "inventario", icono: "bi-boxes", titulo: "Inventario", sub: "Existencias y movimientos", roles: ["admin", "encargado"] },
+        { ruta: "clientes", icono: "bi-people", titulo: "Clientes", sub: "Registro e historial de clientes", roles: ["admin", "encargado"] },
+      ],
+    },
+    {
+      grupo: "Catálogo",
+      items: [
+        { ruta: "productos", icono: "bi-box-seam", titulo: "Productos", sub: "Catálogo y precios", roles: ["admin", "encargado"] },
+        { ruta: "categorias", icono: "bi-tags", titulo: "Categorías", sub: "Organiza el catálogo", roles: ["admin"] },
+        { ruta: "proveedores", icono: "bi-truck", titulo: "Proveedores", sub: "Contactos y datos tributarios", roles: ["admin"] },
+      ],
+    },
+    {
+      grupo: "Abastecimiento",
+      items: [
+        { ruta: "compras", icono: "bi-bag-check", titulo: "Compras", sub: "Ingreso de mercadería", roles: ["admin", "compras"] },
+      ],
+    },
+    {
+      grupo: "Administración",
+      items: [
+        { ruta: "gastos", icono: "bi-wallet2", titulo: "Gastos", sub: "Egresos del negocio", roles: ["admin"] },
+        { ruta: "reportes", icono: "bi-bar-chart-line", titulo: "Reportes", sub: "Análisis, filtros y exportación", roles: ["admin"] },
+        { ruta: "facturacion", icono: "bi-receipt-cutoff", titulo: "Facturación", sub: "Comprobantes y SRI", roles: ["admin"] },
+        { ruta: "usuarios", icono: "bi-person-gear", titulo: "Usuarios", sub: "Cuentas y permisos", roles: ["admin"] },
+        { ruta: "configuracion", icono: "bi-sliders", titulo: "Configuración", sub: "Datos del negocio", roles: ["admin"] },
+        { ruta: "auditoria", icono: "bi-shield-check", titulo: "Auditoría", sub: "Trazabilidad de cambios", roles: ["admin"] },
+      ],
+    },
+  ];
 
-function mostrar(texto, tipo = "info") {
-  mensaje.className = `mt-3 small text-${tipo}`;
-  mensaje.textContent = texto;
-}
+  const App = {
+    ruta: "dashboard",
+    canal: null,
 
-async function comprobarConexion() {
-  const supabase = window.supabaseClient;
+    esAdmin() { return Auth.esAdmin(); },
 
-  if (!supabase) {
-    estado.className = "alert alert-warning";
-    estado.textContent =
-      "Sin configurar: abre js/config.js y pega la URL y la anon key de tu proyecto.";
-    return;
+    puede(ruta) {
+      const item = NAV.flatMap((g) => g.items).find((i) => i.ruta === ruta);
+      if (!item) return false;
+      if (item.roles.includes("compras")) return Auth.puedeCompras();
+      if (item.roles.includes("admin")) return Auth.esAdmin();
+      return true;
+    },
+
+    navegar(ruta, silencioso) {
+      if (!this.puede(ruta)) {
+        if (!silencioso) UI.toast("No tienes acceso a ese módulo", "warning");
+        ruta = "dashboard";
+      }
+      this.ruta = ruta;
+      const destino = `#/${ruta}`;
+      if (location.hash !== destino) location.hash = destino;
+      else this.mostrar(ruta);
+    },
+
+    async mostrar(ruta) {
+      const def = Pages[ruta];
+      const cont = document.getElementById("contenido");
+      if (!def) {
+        location.hash = "#/dashboard";
+        return;
+      }
+
+      this.ruta = ruta;
+
+      const item = NAV.flatMap((g) => g.items).find((i) => i.ruta === ruta);
+      document.getElementById("titulo-pagina").textContent = (item && item.titulo) || def.titulo || ruta;
+      document.getElementById("subtitulo-pagina").textContent = (item && item.sub) || def.subtitulo || "";
+
+      document.querySelectorAll(".nav-link-app").forEach((a) => {
+        a.classList.toggle("activo", a.dataset.ruta === ruta);
+      });
+      document.title = `${(item && item.titulo) || "Bar Escolar"} · Bar Escolar`;
+
+      cont.innerHTML = esqueleto();
+      this.cerrarMenu();
+
+      try {
+        await def.render(cont);
+      } catch (error) {
+        UI.mensajeError(error, ruta);
+        cont.innerHTML = `
+          <div class="card"><div class="card-body">
+            ${UI.vacio({
+              icono: "bi-exclamation-triangle",
+              titulo: "No se pudo cargar el módulo",
+              texto: error.message || "Revisa la conexión e inténtalo de nuevo.",
+            })}
+            <div class="text-center"><a class="btn btn-primary" href="">Recargar</a></div>
+          </div></div>`;
+      }
+    },
+
+    async recargar(silencioso) {
+      await this.mostrar(this.ruta);
+      if (!silencioso) UI.toast("Datos actualizados");
+    },
+
+    async iniciarRealtime() {
+      if (!window.supabaseClient || this.canal) return;
+      const refrescar = UI.debounce(async () => {
+        if (document.visibilityState !== "visible") return;
+        if (document.querySelector("#modal-root .modal.show")) return;
+        if (!["dashboard", "inventario", "caja"].includes(this.ruta)) return;
+        await this.mostrar(this.ruta);
+      }, 2200);
+
+      try {
+        this.canal = window.supabaseClient
+          .channel("bar-escolar-cambios")
+          .on("postgres_changes", { event: "*", schema: "public", table: "ventas" }, refrescar)
+          .on("postgres_changes", { event: "*", schema: "public", table: "productos" }, refrescar)
+          .on("postgres_changes", { event: "*", schema: "public", table: "movimientos_caja" }, refrescar)
+          .subscribe();
+      } catch (e) {
+        console.warn("Realtime no disponible", e);
+      }
+    },
+
+    abrirMenu() {
+      document.getElementById("sidebar").classList.add("abierto");
+      document.getElementById("sidebar-backdrop").classList.add("visible");
+    },
+
+    cerrarMenu() {
+      document.getElementById("sidebar").classList.remove("abierto");
+      document.getElementById("sidebar-backdrop").classList.remove("visible");
+    },
+
+    pintarNavegacion() {
+      const nav = document.getElementById("sidebar-nav");
+      nav.innerHTML = NAV.map((g) => {
+        const items = g.items.filter((i) => this.puede(i.ruta));
+        if (!items.length) return "";
+        return `
+          <div class="nav-grupo">
+            <div class="nav-grupo-titulo">${esc(g.grupo)}</div>
+            ${items.map((i) => `
+              <a class="nav-link-app" href="#/${i.ruta}" data-ruta="${i.ruta}">
+                <i class="bi ${i.icono}"></i><span>${esc(i.titulo)}</span>
+              </a>`).join("")}
+          </div>`;
+      }).join("");
+
+      nav.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          this.navegar(a.dataset.ruta);
+        });
+      });
+    },
+
+    pintarUsuario() {
+      const p = Auth.perfil || {};
+      const nombre = p.nombre_completo || (Auth.usuario && Auth.usuario.email) || "Usuario";
+      document.getElementById("nombre-user").textContent = nombre;
+      document.getElementById("rol-user").textContent = Auth.esAdmin() ? "Administrador" : "Encargado del bar";
+      document.getElementById("avatar-user").textContent = window.BE.fmt.iniciales(nombre);
+      document.getElementById("menu-email").textContent = p.email || "";
+      const inicial = document.getElementById("avatar-user");
+      inicial.title = nombre;
+    },
+  };
+
+  function esqueleto() {
+    return `
+      <div class="row g-3">
+        <div class="col-12"><div class="card"><div class="card-body py-5 text-center">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="text-secondary small mb-0 mt-3">Cargando información…</p>
+        </div></div></div>
+      </div>`;
   }
 
-  // Una consulta barata a la API confirma que la URL y la clave son válidas.
-  const { error } = await supabase.auth.getSession();
-
-  if (error) {
-    estado.className = "alert alert-danger";
-    estado.textContent = `Error de conexión: ${error.message}`;
-  } else {
-    estado.className = "alert alert-success";
-    estado.textContent = "Conectado a Supabase ✅";
+  function mostrarLogin(mensaje) {
+    document.getElementById("vista-app").classList.add("d-none");
+    document.getElementById("vista-login").classList.remove("d-none");
+    document.getElementById("pantalla-carga").classList.add("d-none");
+    const alerta = document.getElementById("login-alerta");
+    if (mensaje) {
+      alerta.className = "alert alert-danger";
+      alerta.textContent = mensaje;
+    } else {
+      alerta.className = "alert d-none";
+      alerta.textContent = "";
+    }
+    const email = document.getElementById("login-email");
+    if (email) {
+      try {
+        const guardado = localStorage.getItem("be_email");
+        if (guardado && !email.value) email.value = guardado;
+      } catch (_) { /* almacenamiento no disponible */ }
+      setTimeout(() => email.focus(), 80);
+    }
   }
-}
 
-async function pintarSesion() {
-  const supabase = window.supabaseClient;
-  if (!supabase) return;
-
-  const { data } = await supabase.auth.getSession();
-  const user = data?.session?.user;
-
-  if (user) {
-    mostrar(`Sesión iniciada como ${user.email}`, "success");
-    estado.className = "alert alert-success";
-    estado.textContent = `Conectado a Supabase ✅ — ${user.email}`;
-  } else {
-    mostrar("Sin sesión activa.", "secondary");
+  function mostrarApp() {
+    document.getElementById("vista-login").classList.add("d-none");
+    document.getElementById("vista-app").classList.remove("d-none");
+    document.getElementById("pantalla-carga").classList.add("d-none");
+    App.pintarNavegacion();
+    App.pintarUsuario();
+    const ruta = (location.hash || "").replace(/^#\/?/, "") || "dashboard";
+    App.navegar(ruta, true);
+    App.iniciarRealtime();
   }
-}
 
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const supabase = window.supabaseClient;
-  if (!supabase) return mostrar("Configura js/config.js primero.", "danger");
+  async function cargarNegocio() {
+    try {
+      const { data } = await window.supabaseClient
+        .from("configuracion_sistema")
+        .select("clave, valor")
+        .in("clave", ["nombre_negocio"]);
+      const nombre = data && data.find((c) => c.clave === "nombre_negocio");
+      if (nombre && nombre.valor) {
+        document.getElementById("sidebar-negocio").textContent = nombre.valor;
+      }
+    } catch (_) { /* no crítico */ }
+  }
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  function eventosLogin() {
+    const form = document.getElementById("form-login");
+    const btn = document.getElementById("btn-entrar");
+    const alerta = document.getElementById("login-alerta");
+    const inputClave = document.getElementById("login-password");
+    const btnVer = document.getElementById("btn-ver-clave");
 
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return mostrar(error.message, "danger");
+    btnVer.addEventListener("click", () => {
+      const ver = inputClave.type === "password";
+      inputClave.type = ver ? "text" : "password";
+      btnVer.innerHTML = `<i class="bi ${ver ? "bi-eye-slash" : "bi-eye"}"></i>`;
+    });
 
-  mostrar("Sesión iniciada.", "success");
-  await pintarSesion();
-});
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const password = inputClave.value;
+      alerta.className = "alert d-none";
 
-document.getElementById("btnRegistro").addEventListener("click", async () => {
-  const supabase = window.supabaseClient;
-  if (!supabase) return mostrar("Configura js/config.js primero.", "danger");
+      if (!email || !password) {
+        alerta.className = "alert alert-warning";
+        alerta.textContent = "Ingresa tu correo y contraseña.";
+        return;
+      }
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+      UI.botonCargando(btn, true, "Ingresando…");
+      try {
+        await Auth.entrar(email, password);
+        try {
+          if (document.getElementById("recordarme").checked) localStorage.setItem("be_email", email);
+          else localStorage.removeItem("be_email");
+        } catch (_) { /* almacenamiento no disponible */ }
+        await cargarNegocio();
+        mostrarApp();
+        UI.toast(`Bienvenido, ${Auth.perfil.nombre_completo || email}`);
+      } catch (error) {
+        alerta.className = "alert alert-danger";
+        alerta.textContent = traducirErrorLogin(error);
+      } finally {
+        UI.botonCargando(btn, false);
+      }
+    });
 
-  const { error } = await supabase.auth.signUp({ email, password });
-  if (error) return mostrar(error.message, "danger");
+    document.getElementById("btn-olvido").addEventListener("click", () => {
+      UI.modal({
+        titulo: "Recuperar contraseña",
+        contenido: `
+          <p class="text-secondary small">Te enviaremos un enlace para restablecer tu contraseña.</p>
+          <label class="form-label" for="rec-email">Correo electrónico</label>
+          <input type="email" class="form-control" id="rec-email" value="${esc(document.getElementById("login-email").value.trim())}" />`,
+        footer: `
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-primary" id="rec-enviar">Enviar enlace</button>`,
+        onMount: (el, api) => {
+          el.querySelector("#rec-enviar").addEventListener("click", async (ev) => {
+            const correo = el.querySelector("#rec-email").value.trim();
+            if (!correo) return UI.toast("Ingresa tu correo", "warning");
+            const b = ev.currentTarget;
+            UI.botonCargando(b, true, "Enviando…");
+            try {
+              await Auth.recuperar(correo);
+              api.cerrar();
+              UI.toast("Si el correo existe, recibirás el enlace.", "info", 6000);
+            } catch (error) {
+              UI.mensajeError(error, "recuperar");
+              UI.botonCargando(b, false);
+            }
+          });
+        },
+      });
+    });
+  }
 
-  mostrar("Cuenta creada. Revisa tu correo para confirmarla.", "success");
-});
+  function traducirErrorLogin(error) {
+    const m = (error && error.message) || "";
+    if (/invalid login credentials/i.test(m)) return "Correo o contraseña incorrectos.";
+    if (/email not confirmed/i.test(m)) return "Debes confirmar tu correo antes de ingresar.";
+    if (/rate limit|too many/i.test(m)) return "Demasiados intentos. Espera unos minutos.";
+    if (/fetch|network|Failed to fetch/i.test(m)) return "No hay conexión con Supabase. Revisa tu internet.";
+    return m || "No se pudo iniciar sesión.";
+  }
 
-document.getElementById("btnSalir").addEventListener("click", async () => {
-  const supabase = window.supabaseClient;
-  if (!supabase) return;
+  function eventosApp() {
+    document.getElementById("btn-abrir-menu").addEventListener("click", () => App.abrirMenu());
+    document.getElementById("btn-cerrar-menu").addEventListener("click", () => App.cerrarMenu());
+    document.getElementById("sidebar-backdrop").addEventListener("click", () => App.cerrarMenu());
 
-  await supabase.auth.signOut();
-  mostrar("Sesión cerrada.", "secondary");
-});
+    document.getElementById("btn-recargar").addEventListener("click", async () => {
+      await App.recargar(true);
+      UI.toast("Datos actualizados");
+    });
 
-comprobarConexion();
-pintarSesion();
+    document.getElementById("btn-salir").addEventListener("click", async () => {
+      const ok = await UI.confirmar({
+        titulo: "Cerrar sesión",
+        mensaje: "¿Deseas salir del sistema?",
+        textoOk: "Cerrar sesión",
+      });
+      if (!ok) return;
+      await Auth.salir();
+      location.hash = "";
+      mostrarLogin();
+      UI.toast("Sesión cerrada", "info");
+    });
+
+    document.getElementById("btn-perfil-clave").addEventListener("click", () => {
+      UI.modal({
+        titulo: "Cambiar contraseña",
+        contenido: `
+          <div class="mb-3">
+            <label class="form-label" for="clave-nueva">Nueva contraseña</label>
+            <input type="password" class="form-control" id="clave-nueva" minlength="8" autocomplete="new-password" />
+            <div class="form-text">Mínimo 8 caracteres.</div>
+          </div>
+          <div>
+            <label class="form-label" for="clave-confirmar">Confirmar contraseña</label>
+            <input type="password" class="form-control" id="clave-confirmar" autocomplete="new-password" />
+          </div>
+          <div id="clave-error" class="text-danger small mt-2"></div>`,
+        footer: `
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-primary" id="clave-guardar">Guardar</button>`,
+        onMount: (el, api) => {
+          el.querySelector("#clave-guardar").addEventListener("click", async (ev) => {
+            const nueva = el.querySelector("#clave-nueva").value;
+            const conf = el.querySelector("#clave-confirmar").value;
+            const err = el.querySelector("#clave-error");
+            const b = ev.currentTarget;
+            if (nueva.length < 8) { err.textContent = "La contraseña debe tener al menos 8 caracteres."; return; }
+            if (nueva !== conf) { err.textContent = "Las contraseñas no coinciden."; return; }
+            UI.botonCargando(b, true, "Guardando…");
+            try {
+              await Auth.cambiarClave(nueva);
+              api.cerrar();
+              UI.toast("Contraseña actualizada");
+            } catch (error) {
+              err.textContent = error.message || "No se pudo actualizar.";
+              UI.botonCargando(b, false);
+            }
+          });
+        },
+      });
+    });
+
+    window.addEventListener("hashchange", () => {
+      if (!Auth.sesion) return;
+      const ruta = location.hash.replace(/^#\/?/, "") || "dashboard";
+      App.navegar(ruta, true);
+    });
+
+    const badge = document.getElementById("badge-conexion");
+    const pintarConexion = () => {
+      const online = navigator.onLine;
+      badge.classList.toggle("offline", !online);
+      badge.innerHTML = online
+        ? '<i class="bi bi-circle-fill"></i> En línea'
+        : '<i class="bi bi-circle-fill"></i> Sin conexión';
+    };
+    window.addEventListener("online", pintarConexion);
+    window.addEventListener("offline", pintarConexion);
+    pintarConexion();
+  }
+
+  async function iniciar() {
+    if (!window.supabaseClient) {
+      document.getElementById("pantalla-carga").classList.add("d-none");
+      document.getElementById("vista-sin-config").classList.remove("d-none");
+      return;
+    }
+
+    eventosLogin();
+    eventosApp();
+
+    window.supabaseClient.auth.onAuthStateChange((evento) => {
+      if (evento === "PASSWORD_RECOVERY") {
+        document.getElementById("btn-perfil-clave")?.click();
+      }
+    });
+
+    try {
+      const sesion = await Auth.restaurarSesion();
+      if (!sesion) return mostrarLogin();
+      if (!Auth.perfil) return mostrarLogin("Tu usuario no tiene perfil asignado. Contacta al administrador.");
+      await cargarNegocio();
+      mostrarApp();
+    } catch (error) {
+      mostrarLogin(traducirErrorLogin(error));
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", iniciar);
+  window.App = App;
+})();

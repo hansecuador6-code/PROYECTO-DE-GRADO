@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Bar Escolar">
+  <rect width="64" height="64" rx="15" fill="#16324F"/>
+  <path d="M18 24h28l-3.2 22a6 6 0 0 1-5.9 5H27.1a6 6 0 0 1-5.9-5L18 24z" fill="#FFFFFF" opacity=".95"/>
+  <path d="M14 24h36" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M22 17c0 2.4 2 2.6 2 5M32 15c0 2.4 2 2.6 2 5M42 17c0 2.4 2 2.6 2 5"
+        stroke="#7FA6FF" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  <rect x="24" y="34" width="16" height="9" rx="2" fill="#16A34A"/>
+</svg>

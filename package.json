@@ -1,23 +1,61 @@
 {
-  "name": "proyecto-de-grado",
-  "version": "0.1.0",
+  "name": "bar-escolar",
+  "version": "1.0.0",
   "private": true,
-  "description": "Proyecto de grado 2026-2027",
+  "description": "Sistema de gestión para el bar escolar: ventas, inventario, caja, compras, reportes y facturación interna.",
+  "author": "Hans Ecuador",
+  "license": "UNLICENSED",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder",
-    "serve": "npx http-server . -p 8080 -c-1"
+    "serve": "node scripts/servir.mjs",
+    "icono": "node scripts/generar-icono.mjs",
+    "sql": "node scripts/generar-sql.mjs",
+    "test": "node --test \"tests/*.test.js\"",
+    "test:e2e": "playwright test",
+    "dist": "electron-builder --win nsis",
+    "dist:portable": "electron-builder --win portable"
   },
   "build": {
-    "appId": "com.hans.proyectodegrado",
-    "productName": "Proyecto de Grado",
-    "files": ["index.html", "css/**", "js/**", "main.js"],
+    "appId": "com.hans.bar-escolar",
+    "productName": "Bar Escolar",
+    "copyright": "Copyright © 2026 Hans Ecuador",
+    "asar": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "index.html",
+      "main.js",
+      "css/**/*",
+      "js/**/*",
+      "assets/**/*",
+      "!**/*.map"
+    ],
     "win": {
-      "target": "nsis"
+      "icon": "assets/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bar Escolar",
+      "uninstallDisplayName": "Bar Escolar",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "Bar-Escolar-${version}-portable.exe"
     }
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.0",
     "electron": "^38.0.0",
     "electron-builder": "^26.0.0"
   }
