@@ -150,6 +150,7 @@ para uso interno; sí recomendable para distribución amplia.
 | `sandbox` | `true` | Renderer aislado del sistema |
 | `contextIsolation` | `true` | Sin acceso compartido al contexto de Node |
 | `nodeIntegration` | `false` | No hay `require` en el renderer |
+| `preload` | `preload.js` | Puente acotado para actualizaciones |
 | `webSecurity` | `true` | Same-origin y CSP activas |
 | `devTools` | solo en dev | Producción sin inspector |
 | Instancia única | `requestSingleInstanceLock` | Evita dos cajas en paralelo |

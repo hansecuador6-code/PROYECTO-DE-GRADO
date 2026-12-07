@@ -239,6 +239,11 @@ Se recompiló el instalador para incluir la corrección del menú del encargado.
 - Verificado: 28/28 unitarias y 12/12 E2E; el aviso se probó interceptando
   `version.json` con 99.0.0 en Chromium y Pixel 7. El instalador 1.0.2 incluye
   `app-update.yml`, `latest.yml` y el `.blockmap` para futuras actualizaciones.
+- Release `v1.0.2` publicada con el `.exe` (102 943 992 bytes, SHA-256
+  `b2348cf8…c0587d`), el `.blockmap` y `latest.yml`. El proveedor real de
+  `electron-updater` leyó el feed y marcó 1.0.2 como actualización para 1.0.1.
+- Pages publica `version.json` con 1.0.2; la prueba E2E contra la web real
+  (administrador) siguió en verde: 15 entradas de menú y 7 productos.
 
 ---
 

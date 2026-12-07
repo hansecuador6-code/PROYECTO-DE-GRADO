@@ -102,6 +102,7 @@ clave foránea con `ON DELETE CASCADE`.
 | `nombre` | text | no | — | Nombre del producto |
 | `descripcion` | text | sí | — | Detalle |
 | `categoria_id` | uuid FK → `categorias` | sí | — | `ON DELETE SET NULL` |
+| `imagen_url` | text | sí | null | URL pública de la foto en el bucket `productos` (máx. 500 caracteres). Migración 008 |
 | `precio_compra` | numeric(12,2) | no | 0 | Último costo |
 | `precio_venta` | numeric(12,2) | no | 0 | Precio de venta |
 | `stock` | numeric(12,3) | no | 0 | Existencias actuales (≥ 0) |
@@ -201,6 +202,7 @@ identificación no está vacía.
 | `id` | uuid PK | no | random | Identificador |
 | `numero` | text unique | no | — | `V-000001` |
 | `cliente_id` | uuid FK → `clientes` | sí | — | `ON DELETE SET NULL` |
+| `cliente_nombre` | text | sí | null | Nombre libre al vender, si el cliente no está registrado (máx. 120). Migración 008 |
 | `fecha` | timestamptz | no | now() | Momento de la venta |
 | `subtotal` | numeric(12,2) | no | 0 | Suma de líneas |
 | `descuento` | numeric(12,2) | no | 0 | Descuento global |

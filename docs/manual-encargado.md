@@ -63,6 +63,8 @@ El sistema no deja superar el stock disponible. Si intentas, avisa cuánto queda
 
 ### Cliente, descuento e IVA
 
+- **Nombre del cliente**: si el cliente no está registrado, escribe su nombre en el
+  campo bajo el selector. Aparece en el comprobante y en el historial de ventas.
 - **Cliente**: opcional. Sin cliente se registra como consumidor final. Para
   asignar uno, búscalo por nombre o identificación.
 - **Descuento**: monto en dólares sobre el subtotal. No puede superar el subtotal.

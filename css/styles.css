@@ -349,6 +349,21 @@ code { color: #B42318; background: #FEF3F2; padding: .1em .35em; border-radius: 
 .producto-card .precio { font-size: .95rem; font-weight: 700; color: var(--azul); margin-top: .3rem; font-variant-numeric: tabular-nums; }
 .producto-card .stock { font-size: .7rem; color: var(--texto-sec); }
 .producto-card.sin-stock { opacity: .55; cursor: not-allowed; }
+.producto-card-img {
+  width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px;
+  display: block; margin-bottom: .5rem; background: #F3F4F6;
+}
+.producto-card-img.sin-imagen { display: grid; place-items: center; color: #9CA3AF; font-size: 1.5rem; }
+.miniatura-producto {
+  width: 36px; height: 36px; flex: 0 0 36px; border-radius: 8px;
+  object-fit: cover; border: 1px solid var(--borde); background: #F3F4F6;
+}
+.imagen-producto-preview {
+  width: 96px; height: 96px; flex: 0 0 96px; border-radius: 10px;
+  border: 1px dashed #CBD5E1; background: #F9FAFB; overflow: hidden;
+  display: grid; place-items: center; color: #9CA3AF; font-size: 1.6rem;
+}
+.imagen-producto-preview img { width: 100%; height: 100%; object-fit: cover; }
 
 .carrito { position: sticky; top: calc(var(--topbar-h) + 1rem); }
 .carrito-items { max-height: 320px; overflow-y: auto; }

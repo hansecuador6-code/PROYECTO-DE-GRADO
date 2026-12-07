@@ -73,6 +73,8 @@ Leyenda: `[x]` hecho y verificado · `[~]` escrito pero no verificado en entorno
 - [x] Instalador 1.0.2 arranca y contiene la corrección del menú.
 - [x] Actualizador con `electron-updater`: aviso, descarga y reinicio.
 - [x] Aviso web con `version.json` y botón "Buscar actualizaciones".
+- [x] Foto de producto: subida al bucket `productos`, vista previa, miniatura y quitar (migración 008).
+- [x] Nombre del cliente al vender (campo libre, comprobante e historial).
 - [x] `npm run checksum` → `dist/SHA256SUMS.txt`.
 - [ ] Probar instalación y desinstalación en un equipo limpio.
 - [ ] Firmar el ejecutable (opcional, requiere certificado de código).

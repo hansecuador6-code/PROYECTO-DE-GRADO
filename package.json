@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "e2e:live": "node scripts/e2e-live.mjs",
     "e2e:venta": "node scripts/e2e-venta.mjs",
+    "e2e:imagen": "node scripts/e2e-imagen.mjs",
     "dist": "node scripts/generar-version.mjs && electron-builder --win nsis",
     "dist:portable": "node scripts/generar-version.mjs && electron-builder --win portable",
     "checksum": "node scripts/checksum.mjs"

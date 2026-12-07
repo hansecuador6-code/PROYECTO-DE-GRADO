@@ -53,7 +53,7 @@ test("las migraciones y el script consolidado existen", () => {
   assert.deepEqual(migraciones.sort(), [
     "001_esquema.sql", "002_funciones.sql", "003_rls.sql",
     "004_vistas.sql", "005_storage.sql", "006_ajustes.sql",
-    "007_permisos.sql",
+    "007_permisos.sql", "008_imagen_y_cliente.sql",
   ]);
   const todo = leer("supabase/aplicar-todo.sql");
   for (const rpc of ["confirmar_venta", "confirmar_compra", "abrir_caja", "cerrar_caja",
@@ -61,6 +61,24 @@ test("las migraciones y el script consolidado existen", () => {
     assert.ok(todo.includes(`function public.${rpc}`), `falta ${rpc} en aplicar-todo.sql`);
   }
   assert.ok(todo.includes("enable row level security"), "faltan políticas RLS");
+});
+
+test("la migración 008 añade imagen de producto y nombre de cliente sin borrar datos", () => {
+  const sql = leer("supabase/migrations/008_imagen_y_cliente.sql");
+  assert.match(sql, /add column if not exists imagen_url/);
+  assert.match(sql, /add column if not exists cliente_nombre/);
+  assert.match(sql, /'productos', 'productos', true, 2097152/);
+  assert.match(sql, /p_cliente_nombre text default null/);
+  assert.match(sql, /for update/);
+  assert.doesNotMatch(sql, /\bdelete\s+from\b|\btruncate\b|drop table/i);
+  assert.doesNotMatch(sql, /double precision|float8|real\b/i);
+});
+
+test("el cliente sube imágenes solo con validación de tipo y tamaño", () => {
+  const js = leer("js/pages/productos.js");
+  assert.match(js, /image\/webp/);
+  assert.match(js, /MAX_IMAGEN_BYTES = 2 \* 1024 \* 1024/);
+  assert.match(js, /storage\.from\(BUCKET_IMAGENES\)\.upload/);
 });
 
 test("las funciones transaccionales bloquean filas antes de descontar stock", () => {

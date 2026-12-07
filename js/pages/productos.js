@@ -10,6 +10,36 @@
 
   const sb = () => window.supabaseClient;
 
+  const BUCKET_IMAGENES = "productos";
+  const TIPOS_IMAGEN = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+  const MAX_IMAGEN_BYTES = 2 * 1024 * 1024;
+  const PREFIJO_IMAGEN = `/object/public/${BUCKET_IMAGENES}/`;
+
+  function rutaImagen(url) {
+    const i = (url || "").indexOf(PREFIJO_IMAGEN);
+    return i === -1 ? null : decodeURIComponent(url.slice(i + PREFIJO_IMAGEN.length));
+  }
+
+  async function subirImagen(archivo) {
+    const ext = TIPOS_IMAGEN[archivo.type];
+    const ruta = `${crypto.randomUUID()}/${Date.now()}.${ext}`;
+    const { error } = await sb().storage.from(BUCKET_IMAGENES).upload(ruta, archivo, {
+      contentType: archivo.type,
+      cacheControl: "3600",
+      upsert: false,
+    });
+    if (error) throw error;
+    return sb().storage.from(BUCKET_IMAGENES).getPublicUrl(ruta).data.publicUrl;
+  }
+
+  async function borrarImagen(url) {
+    const ruta = rutaImagen(url);
+    if (!ruta) return;
+    try {
+      await sb().storage.from(BUCKET_IMAGENES).remove([ruta]);
+    } catch (_) { /* la imagen huérfana no afecta al negocio */ }
+  }
+
   async function cargarCategorias() {
     const { data, error } = await sb().from("categorias").select("id, nombre").order("nombre");
     if (error) throw error;
@@ -19,7 +49,7 @@
   async function cargar() {
     let consulta = sb()
       .from("productos")
-      .select("id, codigo, nombre, descripcion, categoria_id, precio_compra, precio_venta, stock, stock_minimo, unidad_medida, activo, creado_en, categorias(nombre)")
+      .select("id, codigo, nombre, descripcion, imagen_url, categoria_id, precio_compra, precio_venta, stock, stock_minimo, unidad_medida, activo, creado_en, categorias(nombre)")
       .order("nombre");
     if (estado.categoria) consulta = consulta.eq("categoria_id", estado.categoria);
     const { data, error } = await consulta;
@@ -50,7 +80,9 @@
         <tr>
           <td>
             <div class="celda-principal">
-              <div class="mini-avatar">${esc((p.categorias && p.categorias.nombre || "P").slice(0, 1).toUpperCase())}</div>
+              ${p.imagen_url
+                ? `<img class="miniatura-producto" src="${esc(p.imagen_url)}" alt="" loading="lazy" />`
+                : `<div class="mini-avatar">${esc((p.categorias && p.categorias.nombre || "P").slice(0, 1).toUpperCase())}</div>`}
               <div>
                 <div class="nombre">${esc(p.nombre)}</div>
                 <div class="detalle mono">${esc(p.codigo)}</div>
@@ -163,12 +195,63 @@
             <label class="form-label" for="p-minimo">Stock mínimo</label>
             <input type="number" class="form-control" id="p-minimo" min="0" step="0.001" value="${p ? p.stock_minimo : "0"}" />
           </div>
+          <div class="col-12">
+            <label class="form-label" for="p-imagen">Imagen del producto</label>
+            <div class="d-flex align-items-center gap-3">
+              <div class="imagen-producto-preview" id="p-imagen-preview">
+                ${p && p.imagen_url
+                  ? `<img src="${esc(p.imagen_url)}" alt="" />`
+                  : `<i class="bi bi-image"></i>`}
+              </div>
+              <div class="flex-grow-1">
+                <input type="file" class="form-control form-control-sm" id="p-imagen" accept="image/png,image/jpeg,image/webp" />
+                <div class="form-text">PNG, JPG o WebP · máximo 2 MB.</div>
+                <button type="button" class="btn btn-link btn-sm text-danger p-0 ${p && p.imagen_url ? "" : "d-none"}" id="p-imagen-quitar">
+                  <i class="bi bi-trash"></i> Quitar imagen
+                </button>
+              </div>
+            </div>
+          </div>
           <div class="col-12"><div id="p-error" class="text-danger small"></div></div>
         </form>`,
       footer: `
         <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
         <button class="btn btn-primary" id="p-guardar">${p ? "Guardar cambios" : "Crear producto"}</button>`,
       onMount: (el, api) => {
+        let archivoNuevo = null;
+        let quitarImagen = false;
+        const preview = el.querySelector("#p-imagen-preview");
+        const btnQuitar = el.querySelector("#p-imagen-quitar");
+
+        el.querySelector("#p-imagen").addEventListener("change", (e) => {
+          const archivo = e.target.files && e.target.files[0];
+          const errorEl = el.querySelector("#p-error");
+          errorEl.textContent = "";
+          if (!archivo) return;
+          if (!TIPOS_IMAGEN[archivo.type]) {
+            e.target.value = "";
+            errorEl.textContent = "La imagen debe ser PNG, JPG o WebP.";
+            return;
+          }
+          if (archivo.size > MAX_IMAGEN_BYTES) {
+            e.target.value = "";
+            errorEl.textContent = "La imagen supera los 2 MB permitidos.";
+            return;
+          }
+          archivoNuevo = archivo;
+          quitarImagen = false;
+          preview.innerHTML = `<img src="${URL.createObjectURL(archivo)}" alt="" />`;
+          btnQuitar.classList.remove("d-none");
+        });
+
+        btnQuitar.addEventListener("click", () => {
+          archivoNuevo = null;
+          quitarImagen = true;
+          el.querySelector("#p-imagen").value = "";
+          preview.innerHTML = `<i class="bi bi-image"></i>`;
+          btnQuitar.classList.add("d-none");
+        });
+
         el.querySelector("#p-guardar").addEventListener("click", async (ev) => {
           const errorEl = el.querySelector("#p-error");
           errorEl.textContent = "";
@@ -194,10 +277,20 @@
 
           const btn = ev.currentTarget;
           UI.botonCargando(btn, true, "Guardando…");
+          let subida = null;
           try {
+            if (archivoNuevo) {
+              subida = await subirImagen(archivoNuevo);
+              datos.imagen_url = subida;
+            } else if (quitarImagen) {
+              datos.imagen_url = null;
+            }
+
             if (p) {
               const { error } = await sb().from("productos").update(datos).eq("id", p.id);
               if (error) throw error;
+              const anterior = p.imagen_url;
+              if (anterior && (subida || quitarImagen)) await borrarImagen(anterior);
             } else {
               datos.stock = 0;
               const { data, error } = await sb().from("productos").insert(datos).select("id").single();
@@ -214,6 +307,7 @@
             await cargar();
             tablaHTML(cont);
           } catch (error) {
+            if (subida) await borrarImagen(subida);
             UI.mensajeError(error, "productos");
             errorEl.textContent = error.message || "";
             UI.botonCargando(btn, false);

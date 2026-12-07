@@ -72,6 +72,12 @@ sus productos.
 
 ### 4.2 Productos
 
+**Imagen del producto**: en el formulario, elige una foto en PNG, JPG o WebP de
+hasta 2 MB. Verás una vista previa antes de guardar. Aparece en la tabla de
+productos y en las tarjetas del punto de venta. Para quitarla, pulsa **Quitar
+imagen** y guarda. Al reemplazarla o quitarla, la foto anterior se elimina del
+almacenamiento.
+
 **Productos → Nuevo producto**:
 
 | Campo | Obligatorio | Nota |

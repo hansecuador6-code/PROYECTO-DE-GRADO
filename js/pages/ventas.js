@@ -7,7 +7,7 @@
   const S = {
     productos: [], clientes: [], metodos: [], negocio: {},
     carrito: window.BE.Carrito.crear(),
-    clienteId: "", metodo: 1, descuento: 0, iva: 0,
+    clienteId: "", clienteNombre: "", metodo: 1, descuento: 0, iva: 0,
     filtro: "", categoria: "",
     historial: [], desde: isoDia(), hasta: isoDia(), pagina: 1,
     tab: "pos", cont: null,
@@ -15,7 +15,7 @@
 
   async function cargarBase() {
     const [p, c, m, cfg] = await Promise.all([
-      sb().from("productos").select("id, codigo, nombre, precio_venta, stock, activo, categoria_id, categorias(nombre)").eq("activo", true).gt("stock", 0).order("nombre"),
+      sb().from("productos").select("id, codigo, nombre, precio_venta, stock, activo, imagen_url, categoria_id, categorias(nombre)").eq("activo", true).gt("stock", 0).order("nombre"),
       sb().from("clientes").select("id, nombres, apellidos, razon_social, identificacion").order("nombres"),
       sb().from("metodos_pago").select("id, nombre, es_efectivo").eq("activo", true).order("id"),
       sb().from("configuracion_sistema").select("clave, valor").in("clave", ["iva_porcentaje", "nombre_negocio", "ruc", "direccion", "telefono", "correo"]),
@@ -53,6 +53,9 @@
     el.innerHTML = lista.length
       ? lista.map((p) => `
           <button class="producto-card" data-producto="${p.id}" ${Number(p.stock) <= 0 ? "disabled" : ""}>
+            ${p.imagen_url
+              ? `<img class="producto-card-img" src="${esc(p.imagen_url)}" alt="" loading="lazy" />`
+              : `<div class="producto-card-img sin-imagen"><i class="bi bi-cup-hot"></i></div>`}
             <div class="nombre">${esc(p.nombre)}</div>
             <div class="precio">${money(p.precio_venta)}</div>
             <div class="stock">Stock: ${num(p.stock)}</div>
@@ -107,6 +110,9 @@
               <option value="">Consumidor final</option>
               ${S.clientes.map((c) => `<option value="${c.id}" ${S.clienteId === c.id ? "selected" : ""}>${esc(nombreCliente(c))}</option>`).join("")}
             </select>
+            <input class="form-control form-control-sm mt-2" id="v-cliente-nombre" maxlength="120"
+              placeholder="Nombre del cliente (opcional)" value="${esc(S.clienteNombre)}" autocomplete="off" />
+            <div class="form-text">Escríbelo si el cliente no está registrado; aparece en el comprobante.</div>
           </div>
 
           <div class="row g-2 mt-2">
@@ -175,6 +181,7 @@
       });
     });
     el.querySelector("#v-cliente").addEventListener("change", (e) => { S.clienteId = e.target.value; });
+    el.querySelector("#v-cliente-nombre").addEventListener("input", (e) => { S.clienteNombre = e.target.value; });
     el.querySelector("#v-metodo").addEventListener("change", (e) => { S.metodo = Number(e.target.value); });
     el.querySelector("#v-descuento").addEventListener("change", (e) => {
       S.descuento = Math.max(0, Number(e.target.value) || 0);
@@ -195,9 +202,10 @@
 
     const boton = S.cont.querySelector("#btn-cobrar");
     const itemsVenta = S.carrito.items.map((i) => ({ ...i }));
+    const nombreLibre = S.clienteNombre.trim();
     const clienteNombre = S.clienteId
       ? nombreCliente(S.clientes.find((c) => c.id === S.clienteId) || {})
-      : "Consumidor final";
+      : (nombreLibre || "Consumidor final");
     const metodoNombre = (S.metodos.find((m) => Number(m.id) === Number(S.metodo)) || {}).nombre || "Efectivo";
 
     UI.botonCargando(boton, true, "Registrando…");
@@ -206,6 +214,7 @@
         p_items: S.carrito.payload(),
         p_metodo: Number(S.metodo),
         p_cliente: S.clienteId || null,
+        p_cliente_nombre: nombreLibre || null,
         p_descuento: Number(S.descuento) || 0,
         p_impuesto_pct: S.iva,
       });
@@ -213,6 +222,7 @@
 
       S.carrito.vaciar();
       S.descuento = 0;
+      S.clienteNombre = "";
       await cargarBase();
       pintarCatalogo();
       pintarCarrito();

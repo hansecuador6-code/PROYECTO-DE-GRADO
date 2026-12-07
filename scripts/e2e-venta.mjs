@@ -67,6 +67,9 @@ try {
   const total = (await pagina.textContent("#btn-cobrar")).replace(/\s+/g, " ").trim();
   console.log("Carrito:", total);
 
+  const nombreCliente = `Cliente Prueba ${Date.now().toString().slice(-4)}`;
+  await pagina.fill("#v-cliente-nombre", nombreCliente);
+
   await pagina.click("#btn-cobrar");
   await pagina.waitForSelector(".modal.show [data-ok]", { timeout: 10000 });
   await pagina.click(".modal.show [data-ok]");
@@ -75,10 +78,12 @@ try {
   const texto = (await pagina.textContent("#comprobante")).replace(/\s+/g, " ");
   numeroVenta = (texto.match(/\bV-\d{6}\b/) || [])[0] || null;
   console.log("Comprobante generado:", numeroVenta || "(número no detectado)");
+  if (!texto.includes(nombreCliente)) throw new Error("El comprobante no muestra el nombre del cliente");
 
-  const [venta] = await api(`/rest/v1/ventas?select=id,numero,total,subtotal,impuesto,estado&order=creado_en.desc&limit=1`);
+  const [venta] = await api(`/rest/v1/ventas?select=id,numero,total,subtotal,impuesto,estado,cliente_nombre&order=creado_en.desc&limit=1`);
   console.log("Venta en la base:", JSON.stringify(venta));
   if (!venta || Number(venta.total) <= 0) throw new Error("La venta no quedó registrada con total válido");
+  if (venta.cliente_nombre !== nombreCliente) throw new Error("El nombre del cliente no se guardó en la venta");
   numeroVenta = venta.numero;
 
   const [despues] = await api(`/rest/v1/productos?select=stock&id=eq.${producto.id}`);

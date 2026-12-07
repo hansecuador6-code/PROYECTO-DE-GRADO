@@ -175,7 +175,22 @@ por API que el stock bajó exactamente una unidad y que el detalle quedó bien
 registrado; después se anuló y el stock volvió a 40. La venta anulada permanece en
 la base porque un disparador impide borrar registros confirmados (trazabilidad).
 
-### 4.3 RLS con usuarios reales
+### 4.3 Imagen de producto y nombre del cliente (migración 008)
+
+Ejecutado el 2026-12-07 contra el proyecto real:
+
+| Prueba | Resultado |
+| --- | --- |
+| `npm run e2e:imagen` (interfaz): sube foto, vista previa, guarda, verifica URL, miniatura, quita la foto | 7/7 OK |
+| URL pública de la imagen sin sesión | `200 image/png` |
+| `npm run e2e:venta` (interfaz) con nombre "Cliente Prueba 8845" | comprobante lo muestra; `cliente_nombre` guardado; stock 40 → 39 |
+| Anulación de esa venta | estado `anulada`, stock 39 → 40 |
+| API: venta con nombre con espacios sobrantes | nombre guardado sin espacios; historial lo muestra |
+| Validación local PostgreSQL (`npm run sql:validar`) | 8 migraciones sin error; sobreventa sigue bloqueada |
+
+Las ventas de prueba quedan anuladas por trazabilidad, como las anteriores.
+
+### 4.4 RLS con usuarios reales
 
 Con el JWT del encargado, contra el proyecto real:
 
@@ -291,6 +306,15 @@ Checklist para una revisión antes de entregar. Marca solo lo que hayas visto.
 - [ ] El tamaño de ventana se conserva al reabrir.
 - [ ] Una segunda instancia no abre otra ventana.
 
+### Actualizaciones
+
+- [x] La web no muestra aviso si `version.json` coincide con la versión local.
+- [x] Con `version.json` en 99.0.0 aparece la píldora y el modal (Chromium y Pixel 7).
+- [x] `latest.yml` de `v1.0.2` publicado junto al `.exe` y el `.blockmap`.
+- [x] El proveedor de `electron-updater` lee el feed real y marca 1.0.2 como
+      actualización disponible para una instalación 1.0.1.
+- [ ] Instalar 1.0.2 y actualizar a una versión posterior en un equipo limpio.
+
 ---
 
 ## 7. Pruebas de base de datos
@@ -404,6 +428,7 @@ Pendiente:
 - [ ] Concurrencia: dos navegadores vendiendo el último producto.
 - [ ] Restauración de un respaldo `pg_dump`.
 - [ ] Instalador en equipo limpio (instalar, usar, desinstalar).
+- [ ] Actualización de una versión instalada a la siguiente (requiere dos releases).
 
 No se marcan como exitosas hasta ejecutarlas.
 

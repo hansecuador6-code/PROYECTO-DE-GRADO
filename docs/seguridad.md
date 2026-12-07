@@ -203,6 +203,11 @@ Consecuencias:
 - `will-attach-webview` bloquea `webview`.
 - `setPermissionRequestHandler` solo permite portapapeles y pantalla completa.
 - DevTools deshabilitado en producción.
+- `preload.js` usa `contextBridge` con seis métodos acotados; no expone
+  `ipcRenderer` ni `require`. Los canales IPC son fijos
+  (`app:version`, `actualizacion:estado|comprobar|descargar|instalar`).
+- `electron-updater` verifica el `sha512` publicado en `latest.yml` antes de
+  instalar; la descarga y el reinicio los autoriza el usuario.
 
 El renderer es el mismo código que la web: no tiene acceso a Node ni al sistema de
 archivos.

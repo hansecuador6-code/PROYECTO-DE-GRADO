@@ -61,7 +61,11 @@ js/core/              lógica transversal
   auth.js             sesión, perfil, rol, contraseña
 js/pages/*.js         un módulo por pantalla; contrato Pages.<ruta>.render(cont)
 js/app.js             router por hash, guardas de rol, shell, realtime
+js/actualizaciones.js aviso de versión y estados del actualizador
+js/version.js         versión generada desde package.json
 main.js               proceso principal de Electron (hardening)
+preload.js            puente contextBridge para actualizaciones
+version.json          última versión publicada (aviso web)
 ```
 
 ### Contrato de página

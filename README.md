@@ -20,7 +20,7 @@ usan el mismo backend en Supabase (PostgreSQL + Auth + Storage + RLS).
 | Web publicada | <https://hansecuador6-code.github.io/PROYECTO-DE-GRADO/> |
 | Esquema, RLS, RPC y vistas SQL | Escritos y listos para aplicar |
 | Script consolidado `supabase/aplicar-todo.sql` | Generado |
-| Pruebas unitarias (`node:test`) | 28/28 en verde |
+| Pruebas unitarias (`node:test`) | 30/30 en verde |
 | Pruebas E2E (Playwright) | 12/12 en verde (Chromium + Pixel 7) |
 | Pruebas contra Supabase real | Login, menú por rol, venta y RLS verificados |
 | Edge Function `admin-usuarios` | Desplegada y probada |
@@ -129,7 +129,7 @@ npm run dist    # instalador NSIS en dist/
 ### 6. Pruebas
 
 ```bash
-npm test        # 28 pruebas unitarias
+npm test        # 30 pruebas unitarias
 npm run test:e2e   # 12 pruebas Playwright (Chromium + móvil)
 ```
 
@@ -139,7 +139,8 @@ Las pruebas contra el Supabase real necesitan credenciales en el entorno:
 $env:E2E_EMAIL = "tu-correo@ejemplo.com"
 $env:E2E_PASSWORD = "tu-contraseña"
 npm run e2e:live    # login, menú por rol, dashboard y productos
-npm run e2e:venta   # venta completa, stock y anulación
+npm run e2e:venta   # venta completa con nombre de cliente, stock y anulación
+npm run e2e:imagen   # sube y quita la foto de un producto
 ```
 
 ---
