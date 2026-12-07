@@ -57,6 +57,38 @@ RLS está activo en **todas** las tablas. Resumen:
 Un encargado no puede cambiar precios, borrar productos ni ver la auditoría.
 Aunque construya la petición a mano, PostgreSQL la rechaza.
 
+### 3.1 Privilegios de tabla y RLS
+
+RLS decide **qué filas** se ven, pero no sustituye al privilegio de tabla: si al rol
+`authenticated` le falta `SELECT`, PostgreSQL responde `42501 permission denied`
+antes de evaluar las políticas. `007_permisos.sql` cubre las dos capas:
+
+- concede `select/insert/update/delete` a `authenticated` y `service_role`;
+- retira todo acceso directo a `anon`;
+- fija `alter default privileges` para tablas y secuencias futuras.
+
+Comprobado con usuarios reales contra el proyecto:
+
+| Intento del encargado | Resultado |
+| --- | --- |
+| Leer `gastos` o `auditoria` | `200 []` (no ve filas) |
+| Insertar en `gastos` o `auditoria` | `403` RLS |
+| Cambiar `configuracion_sistema` | `200 []`, valor intacto |
+| Ponerse `rol_id = 1` | `200 []`, rol intacto |
+| Insertar producto | `403` RLS |
+| Rol anónimo sin sesión | `401` |
+
+### 3.2 Registro público
+
+El alta de cuentas está **deshabilitada** en el proyecto
+(`disable_signup = true`). Las cuentas se crean solo desde la pantalla de Usuarios
+(Edge Function con `service_role`) o desde el panel de Supabase. Si se dejara
+abierto, cualquiera con la clave publicable podría registrarse y obtener un perfil
+de encargado.
+
+Comprobado: `POST /auth/v1/signup` responde `422 signup_disabled`. El inicio de
+sesión y la recuperación de contraseña siguen funcionando.
+
 ---
 
 ## 4. Funciones transaccionales
@@ -204,11 +236,12 @@ archivos.
 
 ## 11. Lista de verificación antes de producción
 
-- [ ] `service_role` ausente del repositorio y del cliente.
-- [ ] RLS activo en las 19 tablas (verificar en Supabase).
-- [ ] Registro público deshabilitado si no se usa.
-- [ ] Primer administrador creado y contraseña fuerte.
-- [ ] Edge Function desplegada (o flujo alternativo documentado).
+- [x] `service_role` ausente del repositorio y del cliente.
+- [x] RLS activo en las 19 tablas (verificado en Supabase).
+- [x] Privilegios de tabla para `authenticated` y `service_role` (007).
+- [x] Registro público deshabilitado (verificado: `422 signup_disabled`).
+- [x] Primer administrador creado y contraseña fuerte.
+- [x] Edge Function desplegada (o flujo alternativo documentado).
 - [ ] Respaldos configurados y **probada** una restauración.
 - [ ] Variables y correos revisados; sin datos de prueba en producción.
 - [ ] HTTPS en el hosting (GitHub Pages lo da por defecto).

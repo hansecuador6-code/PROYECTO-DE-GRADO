@@ -209,6 +209,9 @@ ni en archivos del proyecto.
   encargado y su menú quedaba vacío. Se corrigió `js/app.js` y se verificó con
   ambos roles.
 - Capturas reales en `docs/capturas/`.
+- Se cerró el registro público de Supabase (`disable_signup = true`): con la clave
+  publicable ya no se puede crear una cuenta; `signup` responde
+  `422 signup_disabled`. El login y la recuperación siguen funcionando.
 
 ---
 

@@ -107,6 +107,27 @@ psql "postgresql://postgres:CLAVE@db.TU_REF.supabase.co:5432/postgres" \
   -f supabase/aplicar-todo.sql
 ```
 
+### Cerrar el registro público (obligatorio)
+
+La clave publicable permite llamar a `POST /auth/v1/signup`. Si el registro está
+abierto, cualquiera puede crearse una cuenta y el disparador le asigna un perfil de
+encargado. Desactívalo:
+
+- **Panel**: Authentication → Sign In / Providers → desactiva *Allow new users to
+  sign up*.
+- **API de administración**:
+
+  ```bash
+  curl -X PATCH "https://api.supabase.com/v1/projects/TU_REF/config/auth" \
+    -H "Authorization: Bearer sbp_TU_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d '{"disable_signup": true}'
+  ```
+
+Las cuentas se crean desde **Usuarios** en la app (Edge Function) o desde
+Authentication → Users en el panel. Comprueba que `signup` responde
+`422 signup_disabled`; el login y la recuperación de contraseña no se ven afectados.
+
 ---
 
 ## 5. Configurar el cliente
