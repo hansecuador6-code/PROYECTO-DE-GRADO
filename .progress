@@ -57,5 +57,9 @@ fase: frontend operativo + endurecimiento Electron
 [2026-12-07] OK  · Migración 008: foto de producto (bucket productos) y nombre del cliente en la venta
 [2026-12-07] OK  · Aplicada en Supabase real; URL pública 200 y venta con nombre verificada por API
 [2026-12-07] OK  · e2e:venta y e2e:imagen por interfaz real; 30/30 unitarias y 12/12 E2E
+[2026-12-07] OK  · Versión 1.0.3 compilada: dist/Bar Escolar Setup 1.0.3.exe (102 944 753 bytes)
+[2026-12-07] OK  · Release v1.0.3 publicada con .exe, .blockmap y latest.yml; digest verificado
+[2026-12-07] OK  · electron-updater detecta 1.0.3 desde 1.0.2 y 1.0.1; descarga con hash correcto
+[2026-12-07] OK  · Web publicada sirve version.json 1.0.3
 [2026-12-07] PEND · Concurrencia, respaldo/restauración e instalador en equipo limpio
 [2026-12-07] INFO · SRI: módulo preparado; autorización real depende de certificado y firma externos

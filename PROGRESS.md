@@ -247,6 +247,17 @@ Se recompiló el instalador para incluir la corrección del menú del encargado.
 
 ---
 
+### 16. Versión 1.0.3
+
+- Instalador dist/Bar Escolar Setup 1.0.3.exe (102 944 753 bytes), SHA-256
+  433b259aaa996a72fa4af6b94919e1435be893179c01b63bfa6958d7fcd6788.
+- Incluye la foto de producto y el nombre del cliente en la venta.
+- Release 1.0.3 con .exe, .blockmap y latest.yml. La descarga coincide
+  con el hash publicado.
+- Desde 1.0.1 y 1.0.2, el actualizador ya detecta esta versión.
+
+---
+
 ## Pendiente inmediato
 
 1. ~~Aplicar el esquema en Supabase~~ **Hecho** el 2026-12-07 con la API de
