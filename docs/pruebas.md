@@ -112,7 +112,43 @@ otro proceso.
 
 ---
 
-## 4. Pruebas manuales de interfaz
+## 4. Validación con PostgreSQL local
+
+Además del parser de sintaxis, las migraciones se ejecutaron completas en un
+PostgreSQL 16 temporal con un esquema `auth` y `storage` simulado (paquete
+`pgserver`), como aproximación al entorno de Supabase.
+
+Script: `scripts/validar-sql.py` (requiere `pip install pgserver "psycopg[binary]" pglast`).
+
+Resultado real:
+
+```
+OK   001_esquema.sql: 56 sentencias
+OK   002_funciones.sql: 41 sentencias
+OK   003_rls.sql: 79 sentencias
+OK   004_vistas.sql: 6 sentencias
+OK   005_storage.sql: 11 sentencias
+OK   006_ajustes.sql: 3 sentencias
+tablas public: 19
+funciones public: 17
+vistas public: 5
+venta de prueba: ejecutada
+stock tras la venta: 8.000   (inicial 10)
+ventas registradas: 1
+movimientos de inventario: 1
+sobreventa rechazada correctamente:
+  Stock insuficiente de Prueba (disponible: 8.000, solicitado: 9999)
+```
+
+Esto comprueba además que el disparador de `auth.users` crea el perfil solo y que
+la función transaccional descuenta stock y bloquea la sobreventa.
+
+> La única diferencia con Supabase es que `pgserver` no incluye `pgcrypto`; como
+> `gen_random_uuid()` es nativo desde PostgreSQL 13, no afecta al esquema.
+
+---
+
+## 5. Pruebas manuales de interfaz
 
 Checklist para una revisión antes de entregar. Marca solo lo que hayas visto.
 
@@ -177,7 +213,7 @@ Checklist para una revisión antes de entregar. Marca solo lo que hayas visto.
 
 ---
 
-## 5. Pruebas de base de datos
+## 6. Pruebas de base de datos
 
 Ejecutar en el SQL Editor **después** de aplicar el esquema, en un proyecto de
 pruebas (no en producción con datos reales).
@@ -249,7 +285,7 @@ select data_type, numeric_precision, numeric_scale
 
 ---
 
-## 6. Pruebas pendientes (requieren entorno real)
+## 7. Pruebas pendientes (requieren entorno real)
 
 Estas no se ejecutaron porque el esquema aún no está aplicado en Supabase o porque
 necesitan dos sesiones:
@@ -264,7 +300,7 @@ No se marcan como exitosas hasta ejecutarlas.
 
 ---
 
-## 7. Interpretar un fallo
+## 8. Interpretar un fallo
 
 | Mensaje | Dónde mirar |
 | --- | --- |

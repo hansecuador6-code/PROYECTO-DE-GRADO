@@ -12,7 +12,8 @@ Leyenda: `[x]` hecho y verificado · `[~]` escrito pero no verificado en entorno
 - [x] `npm install` con Electron 38 y electron-builder 26.
 - [x] Playwright + Chromium instalados.
 - [x] `.gitignore` excluye `node_modules`, `dist`, logs y archivos locales.
-- [ ] Verificar el push final y la URL del repositorio.
+- [x] Verificar el push final y la URL del repositorio.
+- [x] Repositorio público y GitHub Pages activo.
 
 ## 2. Supabase
 
@@ -97,7 +98,7 @@ Leyenda: `[x]` hecho y verificado · `[~]` escrito pero no verificado en entorno
 
 ## 7. Publicación
 
-- [ ] Publicar la web en GitHub Pages (repositorio privado requiere Pro).
+- [x] Publicar la web en GitHub Pages (repositorio privado requiere Pro).
 - [x] Publicar el `.exe` en GitHub Releases (`v1.0.0`).
 - [ ] Verificar la descarga e instalación desde Releases.
 - [x] Etiquetar la versión `v1.0.0`.

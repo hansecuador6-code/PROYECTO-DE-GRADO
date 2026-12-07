@@ -26,9 +26,12 @@ fase: frontend operativo + endurecimiento Electron
 [2026-12-07] OK  · Instalador compilado: dist/Bar Escolar Setup 1.0.0.exe (98 MB)
 [2026-12-07] OK  · Prueba de arranque del .exe empaquetado (ventana abre)
 [2026-12-07] OK  · Release v1.0.0 publicado con el instalador adjunto
-[2026-12-07] PEND · Verificar descarga e instalación en un equipo limpio
-[2026-12-07] PEND · Publicar web (Pages en repo privado requiere Pro)
-[2026-12-07] PEND · Aplicar esquema en Supabase (bloqueo de credenciales)
+[2026-12-07] OK  · Repositorio público y GitHub Pages activo (build correcto)
+[2026-12-07] OK  · Web verificada: https://hansecuador6-code.github.io/PROYECTO-DE-GRADO/
+[2026-12-07] OK  · SQL validado en PostgreSQL 16 local: 19 tablas, 17 funciones, 5 vistas
+[2026-12-07] OK  · Venta y bloqueo de sobreventa verificados en la prueba local
+[2026-12-07] INFO · diagnostico.sql disponible para revisar el proyecto Supabase
+[2026-12-07] PEND · Aplicar esquema en Supabase (error del SQL Editor por diagnosticar)
 [2026-12-07] PEND · Aplicar esquema en Supabase (requiere SQL Editor o credenciales DDL)
 [2026-12-07] INFO · Bloqueo: no hay service_role ni contraseña de base de datos en el entorno
 [2026-12-07] INFO · SRI: módulo preparado; autorización real depende de certificado y firma externos

@@ -136,6 +136,28 @@ rama `main`.
 
 Enlace: <https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.0>
 
+### 10. Repositorio público y GitHub Pages
+
+- El repositorio se cambió a **público** y se activó GitHub Pages sobre
+  `main` / raíz.
+- Build de Pages verificado: estado `built`, commit `5dafafb`.
+- Comprobación real del sitio: HTTP 200, título `Bar Escolar · Sistema de Gestión`,
+  login y shell presentes.
+- URL: <https://hansecuador6-code.github.io/PROYECTO-DE-GRADO/>
+
+### 11. Validación del SQL en PostgreSQL real
+
+- `scripts/validar-sql.py` levanta un PostgreSQL 16 temporal (paquete `pgserver`)
+  con esquemas `auth` y `storage` simulados y ejecuta las seis migraciones.
+- Resultado: **19 tablas, 17 funciones, 5 vistas**, sin errores.
+- Prueba transaccional: venta de 2 unidades bajó el stock de 10 a 8, creó la venta
+  y el movimiento de inventario; una segunda venta de 9999 fue rechazada con
+  `Stock insuficiente`.
+- También se verificó que el disparador de `auth.users` crea el perfil al insertar
+  un usuario.
+- Se agregó `supabase/diagnostico.sql` para que el usuario revise el estado real de
+  su proyecto (tablas, RLS, funciones, permisos, buckets).
+
 ---
 
 ## Pendiente inmediato

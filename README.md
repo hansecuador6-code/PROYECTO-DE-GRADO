@@ -17,6 +17,7 @@ usan el mismo backend en Supabase (PostgreSQL + Auth + Storage + RLS).
 | Área | Estado |
 | --- | --- |
 | Interfaz web y de escritorio | Funcional |
+| Web publicada | <https://hansecuador6-code.github.io/PROYECTO-DE-GRADO/> |
 | Esquema, RLS, RPC y vistas SQL | Escritos y listos para aplicar |
 | Script consolidado `supabase/aplicar-todo.sql` | Generado |
 | Pruebas unitarias (`node:test`) | 25/25 en verde |

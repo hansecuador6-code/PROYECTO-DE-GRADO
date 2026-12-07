@@ -57,6 +57,39 @@ node node_modules/electron/install.js
 
 El script es idempotente: puedes ejecutarlo otra vez sin borrar datos.
 
+#### Si el script completo da error
+
+1. Copia el contenido desde la versión **raw** para evitar caracteres que agrega
+   el visor de GitHub:
+
+   <https://raw.githubusercontent.com/hansecuador6-code/PROYECTO-DE-GRADO/main/supabase/aplicar-todo.sql>
+
+2. Si sigue fallando, ejecuta los archivos **uno por uno** en este orden, pegando
+   cada uno en una consulta nueva:
+
+   ```
+   001_esquema.sql
+   002_funciones.sql
+   003_rls.sql
+   004_vistas.sql
+   005_storage.sql
+   006_ajustes.sql
+   ```
+
+   Anota en cuál falla y el mensaje exacto. Los dos puntos más sensibles son el
+   disparador sobre `auth.users` (002) y las políticas de `storage.objects` (005):
+   si el error menciona `must be owner` o `permission denied`, indícalo para dar la
+   alternativa desde el panel.
+
+3. Antes o después, ejecuta `supabase/diagnostico.sql`: no modifica nada y muestra
+   qué tablas, funciones, vistas, permisos y buckets existen realmente.
+
+4. Verifica desde la terminal:
+
+   ```bash
+   npm run verificar
+   ```
+
 ### Opción B · CLI de Supabase
 
 Si tienes la CLI y la contraseña de la base:
