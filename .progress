@@ -21,8 +21,11 @@ fase: frontend operativo + endurecimiento Electron
 [2026-12-07] OK  · Generar assets/icon.ico y assets/icon.png
 [2026-12-07] OK  · Concatenar migraciones en supabase/aplicar-todo.sql
 [2026-12-07] OK  · Pruebas unitarias 25/25 y E2E Playwright 8/8
-[2026-12-07] PEND · Documentación en docs/ y manuales (en curso)
-[2026-12-07] PEND · Compilar instalador .exe con electron-builder
+[2026-12-07] OK  · Documentación completa en docs/ (10 documentos)
+[2026-12-07] OK  · Commits e757bcd, f5e90d4, a070a47 publicados en origin/main
+[2026-12-07] EN CURSO · Compilar instalador .exe con electron-builder
+[2026-12-07] PEND · Publicar Release con el .exe
+[2026-12-07] PEND · Aplicar esquema en Supabase (bloqueo de credenciales)
 [2026-12-07] PEND · Aplicar esquema en Supabase (requiere SQL Editor o credenciales DDL)
 [2026-12-07] INFO · Bloqueo: no hay service_role ni contraseña de base de datos en el entorno
 [2026-12-07] INFO · SRI: módulo preparado; autorización real depende de certificado y firma externos

@@ -11,6 +11,7 @@
     "serve": "node scripts/servir.mjs",
     "icono": "node scripts/generar-icono.mjs",
     "sql": "node scripts/generar-sql.mjs",
+    "verificar": "node scripts/verificar.mjs",
     "test": "node --test \"tests/*.test.js\"",
     "test:e2e": "playwright test",
     "dist": "electron-builder --win nsis",

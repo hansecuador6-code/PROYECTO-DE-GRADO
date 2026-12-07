@@ -105,7 +105,20 @@ Migraciones en `supabase/migrations/`:
 - `docs/arquitectura.md`, `base-de-datos.md`, `instalacion.md`,
   `manual-administrador.md`, `manual-encargado.md`, `seguridad.md`, `pruebas.md`,
   `publicacion.md`, `aplicacion-escritorio.md`, `casos-de-uso.md`.
-- Diagramas en Mermaid (arquitectura, ER, flujos) dentro de los documentos.
+- Diagramas en Mermaid (arquitectura, ER, flujos, estados) dentro de los documentos.
+
+### 8. Publicación del código
+
+Commits publicados en `origin/main`:
+
+| Commit | Contenido |
+| --- | --- |
+| `e757bcd` | Interfaz completa, núcleo JS y Electron endurecido |
+| `f5e90d4` | Esquema SQL, RLS, RPC, vistas, demo y Edge Function |
+| `a070a47` | Pruebas, documentación y bitácora |
+
+Verificado con la API de GitHub: los tres commits y los 10 documentos están en la
+rama `main`.
 
 ---
 

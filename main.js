@@ -63,6 +63,7 @@ function crearVentana() {
     show: false,
     backgroundColor: "#F3F4F6",
     title: "Bar Escolar",
+    icon: path.join(__dirname, "assets", "icon.ico"),
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,
