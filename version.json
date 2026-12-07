@@ -1,5 +1,5 @@
 {
-  "version": "1.0.2",
-  "url": "https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.2",
-  "notas": "La app avisa cuando hay una versión nueva y, en Windows, descarga e instala la actualización. Incluye mejoras de seguridad y correcciones menores."
+  "version": "1.0.3",
+  "url": "https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.3",
+  "notas": "Nuevo: foto para cada producto (se ve en productos y en el punto de venta). Nuevo: campo para escribir el nombre del cliente al vender; aparece en el comprobante y en el historial."
 }

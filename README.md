@@ -24,7 +24,7 @@ usan el mismo backend en Supabase (PostgreSQL + Auth + Storage + RLS).
 | Pruebas E2E (Playwright) | 12/12 en verde (Chromium + Pixel 7) |
 | Pruebas contra Supabase real | Login, menú por rol, venta y RLS verificados |
 | Edge Function `admin-usuarios` | Desplegada y probada |
-| Instalador `.exe` | Compilado y publicado en [Releases v1.0.2](https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.2) |
+| Instalador `.exe` | Compilado y publicado en [Releases v1.0.3](https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.3) |
 | Actualizaciones | Aviso en la web y descarga/instalación automática en Windows |
 | Aplicación del esquema en el proyecto Supabase | **Aplicado y verificado** (19 tablas, 17 funciones, 5 vistas, RLS 19/19) |
 | Facturación electrónica SRI | Módulo preparado; autorización real pendiente de certificado |

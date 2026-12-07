@@ -117,22 +117,23 @@ gh release create v1.0.2 \
 
 ### 3.4 Releases publicados
 
-**v1.0.2 (actual)**
+**v1.0.3 (actual)**
 
 | Dato | Valor |
 | --- | --- |
-| Página | <https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.2> |
-| Archivo | `Bar-Escolar-Setup-1.0.2.exe` |
-| Tamaño | 102 943 992 bytes |
-| SHA-256 | `b2348cf8ec747b04b543a321a5009217fc34ebb1ed2d705b272961ab24c0587d` |
+| Página | <https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.3> |
+| Archivo | `Bar-Escolar-Setup-1.0.3.exe` |
+| Tamaño | 102 944 753 bytes |
+| SHA-256 | `a433b259aaa996a72fa4af6b94919e1435be893179c01b63bfa6958d7fcd6788` |
 | Actualizador | `latest.yml` y `.blockmap` adjuntos |
 
-**v1.0.1** y **v1.0.0** quedan como históricas: no incluyen el actualizador.
+**v1.0.2**, **v1.0.1** y **v1.0.0** quedan como históricas. Las instalaciones
+con 1.0.2 o posterior reciben esta actualización desde la propia app.
 
 Para comprobar el archivo en Windows:
 
 ```powershell
-Get-FileHash "Bar-Escolar-Setup-1.0.2.exe" -Algorithm SHA256
+Get-FileHash "Bar-Escolar-Setup-1.0.3.exe" -Algorithm SHA256
 ```
 
 El instalador no está firmado con certificado de código; SmartScreen puede advertir.
