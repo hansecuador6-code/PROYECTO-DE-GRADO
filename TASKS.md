@@ -62,7 +62,9 @@ Leyenda: `[x]` hecho y verificado · `[~]` escrito pero no verificado en entorno
 - [x] Persistencia de tamaño/posición.
 - [x] Icono `.ico` generado.
 - [x] Configuración NSIS en `package.json`.
-- [ ] Compilar `npm run dist` y verificar el instalador.
+- [x] Compilar `npm run dist`: `dist/Bar Escolar Setup 1.0.0.exe` (102 741 555 bytes).
+- [x] Prueba de arranque del ejecutable empaquetado (ventana "Bar Escolar · Sistema de Gestión").
+- [x] `npm run checksum` → `dist/SHA256SUMS.txt`.
 - [ ] Probar instalación y desinstalación en un equipo limpio.
 - [ ] Firmar el ejecutable (opcional, requiere certificado de código).
 
@@ -96,9 +98,9 @@ Leyenda: `[x]` hecho y verificado · `[~]` escrito pero no verificado en entorno
 ## 7. Publicación
 
 - [ ] Publicar la web en GitHub Pages (repositorio privado requiere Pro).
-- [ ] Publicar el `.exe` en GitHub Releases.
+- [x] Publicar el `.exe` en GitHub Releases (`v1.0.0`).
 - [ ] Verificar la descarga e instalación desde Releases.
-- [ ] Etiquetar la versión `v1.0.0`.
+- [x] Etiquetar la versión `v1.0.0`.
 
 ## 8. Facturación electrónica (SRI)
 

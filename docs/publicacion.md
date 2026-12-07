@@ -108,6 +108,25 @@ gh release create v1.0.0 "dist/Bar Escolar Setup 1.0.0.exe" \
 4. Desinstala y confirma que no quedan datos de usuario en `AppData` (la app no los
    crea salvo la preferencia de tamaño de ventana).
 
+### 3.4 Release v1.0.0 (publicado)
+
+| Dato | Valor |
+| --- | --- |
+| Página | <https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.0> |
+| Archivo | `Bar-Escolar-Setup-1.0.0.exe` |
+| Tamaño | 102 741 555 bytes |
+| SHA-256 | `d1c68364f47a12b1262dafd23127e74b5c735227bafc08b0a819dadc5812db4b` |
+
+GitHub verificó el mismo `sha256` al subir el archivo. Para comprobarlo en Windows:
+
+```powershell
+Get-FileHash "Bar-Escolar-Setup-1.0.0.exe" -Algorithm SHA256
+```
+
+El instalador no está firmado con certificado de código; SmartScreen puede advertir.
+La firma requiere un certificado de una autoridad reconocida y no es un requisito
+para uso interno.
+
 ---
 
 ## 4. Aplicar la base de datos en producción

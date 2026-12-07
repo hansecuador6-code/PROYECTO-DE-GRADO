@@ -15,7 +15,8 @@
     "test": "node --test \"tests/*.test.js\"",
     "test:e2e": "playwright test",
     "dist": "electron-builder --win nsis",
-    "dist:portable": "electron-builder --win portable"
+    "dist:portable": "electron-builder --win portable",
+    "checksum": "node scripts/checksum.mjs"
   },
   "build": {
     "appId": "com.hans.bar-escolar",

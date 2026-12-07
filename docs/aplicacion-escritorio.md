@@ -46,6 +46,7 @@ npm run serve          # alternativa web en http://localhost:8080
 npm run icono          # regenera assets/icon.png y assets/icon.ico
 npm run dist           # instalador NSIS x64 en dist/
 npm run dist:portable  # ejecutable portable sin instalación
+npm run checksum       # dist/SHA256SUMS.txt con el hash del instalador
 ```
 
 `npm start` usa el Electron local. En modo desarrollo, DevTools está disponible;

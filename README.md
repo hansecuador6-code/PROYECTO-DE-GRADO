@@ -21,7 +21,7 @@ usan el mismo backend en Supabase (PostgreSQL + Auth + Storage + RLS).
 | Script consolidado `supabase/aplicar-todo.sql` | Generado |
 | Pruebas unitarias (`node:test`) | 25/25 en verde |
 | Pruebas E2E (Playwright) | Configuradas; requieren navegador instalado |
-| Instalador `.exe` | Configurado con electron-builder |
+| Instalador `.exe` | Compilado y publicado en [Releases v1.0.0](https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.0) |
 | Aplicación del esquema en el proyecto Supabase | **Pendiente**: ejecutar el SQL en el panel |
 | Facturación electrónica SRI | Módulo preparado; autorización real pendiente de certificado |
 

@@ -120,6 +120,22 @@ Commits publicados en `origin/main`:
 Verificado con la API de GitHub: los tres commits y los 10 documentos están en la
 rama `main`.
 
+### 9. Instalador y Release
+
+- `npm run dist` (electron-builder 26.18.0, Electron 38.8.6, NSIS x64) terminó sin
+  errores.
+- Artefacto: `dist/Bar Escolar Setup 1.0.0.exe` — **102 741 555 bytes**.
+- Prueba de arranque del ejecutable empaquetado: el proceso siguió vivo y la
+  ventana mostró el título `Bar Escolar · Sistema de Gestión`.
+- `npm run checksum` generó `dist/SHA256SUMS.txt`:
+  `d1c68364f47a12b1262dafd23127e74b5c735227bafc08b0a819dadc5812db4b`.
+- Release `v1.0.0` publicado con el instalador adjunto. GitHub reporta el mismo
+  `sha256` y el mismo tamaño, lo que confirma que la subida está íntegra.
+- El instalador no está firmado con certificado de código; Windows puede mostrar
+  el aviso de SmartScreen (documentado).
+
+Enlace: <https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.0>
+
 ---
 
 ## Pendiente inmediato
