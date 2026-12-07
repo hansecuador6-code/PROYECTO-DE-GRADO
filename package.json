@@ -1,6 +1,6 @@
 {
   "name": "bar-escolar",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Sistema de gestión para el bar escolar: ventas, inventario, caja, compras, reportes y facturación interna.",
   "author": "Hans Ecuador",
@@ -12,13 +12,14 @@
     "icono": "node scripts/generar-icono.mjs",
     "sql": "node scripts/generar-sql.mjs",
     "verificar": "node scripts/verificar.mjs",
+    "version:sync": "node scripts/generar-version.mjs",
     "sql:validar": "python scripts/validar-sql.py",
     "test": "node --test \"tests/*.test.js\"",
     "test:e2e": "playwright test",
     "e2e:live": "node scripts/e2e-live.mjs",
     "e2e:venta": "node scripts/e2e-venta.mjs",
-    "dist": "electron-builder --win nsis",
-    "dist:portable": "electron-builder --win portable",
+    "dist": "node scripts/generar-version.mjs && electron-builder --win nsis",
+    "dist:portable": "node scripts/generar-version.mjs && electron-builder --win portable",
     "checksum": "node scripts/checksum.mjs"
   },
   "build": {
@@ -33,15 +34,27 @@
     "files": [
       "index.html",
       "main.js",
+      "preload.js",
       "css/**/*",
       "js/**/*",
       "assets/**/*",
       "!**/*.map"
     ],
+    "publish": {
+      "provider": "github",
+      "owner": "hansecuador6-code",
+      "repo": "PROYECTO-DE-GRADO",
+      "releaseType": "release"
+    },
     "win": {
       "icon": "assets/icon.ico",
       "target": [
-        { "target": "nsis", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -63,5 +76,8 @@
     "@playwright/test": "^1.49.0",
     "electron": "^38.0.0",
     "electron-builder": "^26.0.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

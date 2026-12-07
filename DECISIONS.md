@@ -232,3 +232,24 @@ Node mediante UMD.
 
 **Consecuencias:** `npm test` es rápido y no requiere navegador. `npm run test:e2e`
 verifica la interfaz real en Chromium y un viewport móvil.
+
+---
+
+## D-18 · Actualizaciones sin servicio propio
+
+**Contexto:** los bares no van a descargar un `.exe` nuevo a mano en cada
+corrección, y la web publicada tampoco debe quedar desactualizada.
+
+**Decisión:** dos mecanismos independientes.
+
+- **Web:** `js/version.js` (generado) contra `version.json` del mismo origen.
+  Sin API de GitHub, sin límites de peticiones y sin claves; caché de 6 horas.
+- **Escritorio:** `electron-updater` con proveedor GitHub y `latest.yml`.
+  `autoDownload = false`; la descarga y el reinicio los autoriza el usuario.
+
+`npm run dist` sincroniza la versión y `preload.js` expone solo los métodos
+necesarios con `contextBridge`; el renderer sigue sin acceso a Node.
+
+**Consecuencias:** publicar una versión exige adjuntar el `.exe`, el `.blockmap`
+y `latest.yml` al Release. El portable no se autoactualiza y el instalador no
+está firmado, así que SmartScreen puede advertir.

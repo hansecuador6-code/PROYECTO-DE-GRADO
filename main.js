@@ -1,9 +1,19 @@
-const { app, BrowserWindow, shell, session } = require("electron");
+const { app, BrowserWindow, shell, session, ipcMain } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 
+let autoUpdater = null;
+try {
+  autoUpdater = require("electron-updater").autoUpdater;
+} catch (error) {
+  console.warn("electron-updater no está disponible:", error.message);
+}
+
 const ES_DEV = !app.isPackaged;
+const INTERVALO_ACTUALIZACION = 6 * 60 * 60 * 1000;
 let ventanaPrincipal = null;
+let estadoActualizacion = { fase: "inactivo" };
+let actualizacionesConfiguradas = false;
 
 // Una sola instancia evita cajas abiertas en dos procesos distintos.
 const bloqueo = app.requestSingleInstanceLock();
@@ -50,6 +60,125 @@ function esUrlInterna(url) {
   return url.startsWith("file://") || url.startsWith("about:blank");
 }
 
+/* ---------- Actualizaciones ---------- */
+
+function puedeActualizar() {
+  return Boolean(autoUpdater) && (app.isPackaged || process.env.BE_DEV_UPDATE === "1");
+}
+
+function mensajeActualizacion(error) {
+  const texto = String((error && error.message) || error || "");
+  if (/net::|ENOTFOUND|ETIMEDOUT|ECONN|network|internet/i.test(texto)) {
+    return "No hay conexión para comprobar la actualización.";
+  }
+  if (/404|latest\.ya?ml|app-update/i.test(texto)) {
+    return "No se encontró el archivo de actualización en la última versión publicada.";
+  }
+  return "No se pudo comprobar la actualización.";
+}
+
+function enviarEstadoActualizacion(nuevo) {
+  estadoActualizacion = nuevo;
+  if (ventanaPrincipal && !ventanaPrincipal.isDestroyed()) {
+    ventanaPrincipal.webContents.send("actualizacion:estado", nuevo);
+  }
+}
+
+function configurarActualizaciones() {
+  if (!puedeActualizar() || actualizacionesConfiguradas) return;
+  actualizacionesConfiguradas = true;
+
+  if (process.env.BE_DEV_UPDATE === "1") autoUpdater.forceDevUpdateConfig = true;
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowPrerelease = false;
+
+  autoUpdater.on("checking-for-update", () => {
+    enviarEstadoActualizacion({ fase: "comprobando" });
+  });
+
+  autoUpdater.on("update-available", (info) => {
+    enviarEstadoActualizacion({
+      fase: "disponible",
+      version: info && info.version ? String(info.version) : "",
+      notas: info && info.releaseNotes ? info.releaseNotes : "",
+    });
+  });
+
+  autoUpdater.on("update-not-available", () => {
+    enviarEstadoActualizacion({ fase: "al-dia", version: app.getVersion() });
+  });
+
+  autoUpdater.on("download-progress", (progreso) => {
+    enviarEstadoActualizacion({
+      fase: "descargando",
+      porcentaje: Math.max(0, Math.min(100, Number(progreso && progreso.percent) || 0)),
+    });
+  });
+
+  autoUpdater.on("update-downloaded", (info) => {
+    enviarEstadoActualizacion({
+      fase: "lista",
+      version: info && info.version ? String(info.version) : app.getVersion(),
+    });
+  });
+
+  autoUpdater.on("error", (error) => {
+    console.warn("Actualización:", (error && error.message) || error);
+    enviarEstadoActualizacion({
+      fase: "error",
+      visible: false,
+      mensaje: mensajeActualizacion(error),
+    });
+  });
+
+  const revisar = () => {
+    autoUpdater.checkForUpdates().catch(() => { /* el evento error ya informa */ });
+  };
+  setTimeout(revisar, 7000);
+  setInterval(revisar, INTERVALO_ACTUALIZACION);
+}
+
+function registrarIPC() {
+  ipcMain.handle("app:version", () => app.getVersion());
+
+  ipcMain.handle("actualizacion:estado", () => estadoActualizacion);
+
+  ipcMain.handle("actualizacion:comprobar", async () => {
+    if (!puedeActualizar()) return { fase: "no-disponible" };
+    try {
+      await autoUpdater.checkForUpdates();
+    } catch (error) {
+      enviarEstadoActualizacion({
+        fase: "error",
+        visible: true,
+        mensaje: mensajeActualizacion(error),
+      });
+    }
+    return estadoActualizacion;
+  });
+
+  ipcMain.handle("actualizacion:descargar", async () => {
+    if (!puedeActualizar()) return { fase: "no-disponible" };
+    try {
+      await autoUpdater.downloadUpdate();
+    } catch (error) {
+      enviarEstadoActualizacion({
+        fase: "error",
+        visible: true,
+        mensaje: mensajeActualizacion(error),
+      });
+    }
+    return estadoActualizacion;
+  });
+
+  ipcMain.handle("actualizacion:instalar", () => {
+    if (!puedeActualizar()) return false;
+    setImmediate(() => autoUpdater.quitAndInstall(false, true));
+    return true;
+  });
+}
+
 function crearVentana() {
   const estado = leerEstado();
 
@@ -66,6 +195,7 @@ function crearVentana() {
     icon: path.join(__dirname, "assets", "icon.ico"),
     autoHideMenuBar: true,
     webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -115,7 +245,9 @@ app.whenReady().then(() => {
     callback(["clipboard-sanitized-write", "fullscreen"].includes(permiso));
   });
 
+  registrarIPC();
   crearVentana();
+  configurarActualizaciones();
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) crearVentana();

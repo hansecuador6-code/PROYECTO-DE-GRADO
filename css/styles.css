@@ -233,6 +233,23 @@ code { color: #B42318; background: #FEF3F2; padding: .1em .35em; border-radius: 
 .badge-estado i { font-size: .5rem; }
 .badge-estado.offline { color: var(--rojo); background: var(--rojo-soft); border-color: #FECACA; }
 
+.btn-actualizacion {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: .72rem; font-weight: 600; color: #1D4ED8;
+  background: #EFF6FF; border: 1px solid #BFDBFE;
+  padding: .28rem .6rem; border-radius: 999px; margin-right: .35rem;
+  white-space: nowrap;
+}
+.btn-actualizacion:hover { background: #DBEAFE; color: #1E40AF; }
+.btn-actualizacion.lista { color: #15803D; background: var(--verde-soft); border-color: #BBF7D0; }
+.btn-actualizacion.lista:hover { background: #DCFCE7; color: #166534; }
+.btn-actualizacion i { font-size: .9rem; }
+.icono-novedad {
+  width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px;
+  display: inline-grid; place-items: center; font-size: 1.25rem;
+  color: var(--azul); background: #EFF6FF; border: 1px solid #BFDBFE;
+}
+
 .contenido { flex: 1; padding: 1.4rem; max-width: 1500px; width: 100%; margin: 0 auto; }
 .contenido:focus { outline: none; }
 

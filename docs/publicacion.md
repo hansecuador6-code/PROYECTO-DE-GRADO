@@ -76,29 +76,36 @@ npm run dist
 Salida esperada en `dist/`:
 
 ```
-Bar Escolar Setup 1.0.1.exe
-Bar Escolar 1.0.1.exe        (portable, si usas dist:portable)
+Bar Escolar Setup 1.0.2.exe
+Bar Escolar Setup 1.0.2.exe.blockmap
+Bar Escolar 1.0.2.exe        (portable, si usas dist:portable)
 latest.yml
 ```
+
+`npm run dist` también actualiza `version.json` y `js/version.js` con la versión
+de `package.json`; súbelos en el mismo push para que la web avise.
 
 ### 3.2 Crear el Release
 
 1. GitHub → **Releases → Draft a new release**.
-2. Tag: `v1.0.1`, título: `Bar Escolar 1.0.1`.
+2. Tag: `v1.0.2`, título: `Bar Escolar 1.0.2`.
 3. Describe los cambios.
-4. Adjunta `Bar Escolar Setup 1.0.1.exe`.
+4. Adjunta **tres** archivos: el `.exe`, su `.blockmap` y `latest.yml`.
 5. **Publish release**.
 
 Desde la terminal, con `gh` autenticado en la cuenta correcta:
 
 ```bash
-gh release create v1.0.1 "dist/Bar Escolar Setup 1.0.1.exe" \
-  --title "Bar Escolar 1.0.1" \
-  --notes "Corrige el menú del encargado y actualiza el instalador"
+gh release create v1.0.2 \
+  "dist/Bar Escolar Setup 1.0.2.exe" \
+  "dist/Bar Escolar Setup 1.0.2.exe.blockmap" \
+  "dist/latest.yml" \
+  --title "Bar Escolar 1.0.2" \
+  --notes "Aviso y actualización automática de versiones"
 ```
 
-> En este entorno `gh` está autenticado con otra cuenta; usa la interfaz web o
-> `git` con el token del repositorio.
+> El `latest.yml` es obligatorio: es el índice que consulta electron-updater.
+> Sin él, el escritorio no detecta la versión nueva.
 
 ### 3.3 Verificar la descarga
 
@@ -110,21 +117,22 @@ gh release create v1.0.1 "dist/Bar Escolar Setup 1.0.1.exe" \
 
 ### 3.4 Releases publicados
 
-**v1.0.1 (actual)**
+**v1.0.2 (actual)**
 
 | Dato | Valor |
 | --- | --- |
-| Página | <https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.1> |
-| Archivo | `Bar-Escolar-Setup-1.0.1.exe` |
-| Tamaño | 102 741 585 bytes |
-| SHA-256 | `1c3f7679e7f78e1a24e7b50350196d042905ff3d953eba72761bf12f8b601a52` |
+| Página | <https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.2> |
+| Archivo | `Bar-Escolar-Setup-1.0.2.exe` |
+| Tamaño | 102 943 992 bytes |
+| SHA-256 | `b2348cf8ec747b04b543a321a5009217fc34ebb1ed2d705b272961ab24c0587d` |
+| Actualizador | `latest.yml` y `.blockmap` adjuntos |
 
-**v1.0.0** queda como histórica; no incluye la corrección del menú del encargado.
+**v1.0.1** y **v1.0.0** quedan como históricas: no incluyen el actualizador.
 
 Para comprobar el archivo en Windows:
 
 ```powershell
-Get-FileHash "Bar-Escolar-Setup-1.0.1.exe" -Algorithm SHA256
+Get-FileHash "Bar-Escolar-Setup-1.0.2.exe" -Algorithm SHA256
 ```
 
 El instalador no está firmado con certificado de código; SmartScreen puede advertir.
@@ -168,7 +176,8 @@ select tablename, rowsecurity
 - [ ] `js/config.js` apunta al proyecto correcto.
 - [ ] Sin `service_role` en el repositorio.
 - [ ] `.gitignore` cubre `node_modules`, `dist`, `test-results`, `.env`.
-- [ ] Versión actualizada en `package.json`.
+- [ ] Versión actualizada en `package.json` (y `version.json` sincronizado).
+- [ ] `latest.yml` adjunto al Release (solo si hay actualizador).
 - [ ] Datos demo retirados (`limpiar_demo.sql`) si es producción.
 
 ### Web
@@ -182,7 +191,7 @@ select tablename, rowsecurity
 ### Escritorio
 
 - [ ] Instalador compilado y firmado (si hay certificado).
-- [ ] Release con el `.exe` adjunto.
+- [ ] Release con el `.exe`, el `.blockmap` y `latest.yml` adjuntos.
 - [ ] Instalación probada en equipo limpio.
 - [ ] Desinstalación limpia.
 
@@ -199,11 +208,15 @@ select tablename, rowsecurity
 ## 6. Actualizaciones posteriores
 
 1. Cambia código y/o migraciones.
-2. Si cambió el esquema: crea `007_...sql` y ejecuta `npm run sql`.
+2. Si cambió el esquema: crea `008_...sql` y ejecuta `npm run sql`.
 3. Aplica el SQL en Supabase.
 4. Sube `version` en `package.json`.
-5. Recompila el instalador y publica un Release nuevo.
-6. Pages se actualiza solo al hacer push a `main`.
+5. Ejecuta `npm run dist`: actualiza `version.json`, `js/version.js` y genera el
+   instalador con su `.blockmap` y `latest.yml`.
+6. Publica el Release con el `.exe`, el `.blockmap` y `latest.yml`.
+7. Haz push a `main`: Pages publica la web con el `version.json` nuevo y las
+   instalaciones anteriores empiezan a detectar la actualización.
+8. Comprueba en una instalación anterior que aparece la píldora de actualización.
 
 No edites migraciones ya aplicadas en producción: agrega una nueva. Así el
 historial es reproducible.

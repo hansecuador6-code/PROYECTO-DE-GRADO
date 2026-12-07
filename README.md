@@ -20,11 +20,12 @@ usan el mismo backend en Supabase (PostgreSQL + Auth + Storage + RLS).
 | Web publicada | <https://hansecuador6-code.github.io/PROYECTO-DE-GRADO/> |
 | Esquema, RLS, RPC y vistas SQL | Escritos y listos para aplicar |
 | Script consolidado `supabase/aplicar-todo.sql` | Generado |
-| Pruebas unitarias (`node:test`) | 25/25 en verde |
-| Pruebas E2E (Playwright) | 8/8 en verde (Chromium + Pixel 7) |
+| Pruebas unitarias (`node:test`) | 28/28 en verde |
+| Pruebas E2E (Playwright) | 12/12 en verde (Chromium + Pixel 7) |
 | Pruebas contra Supabase real | Login, menú por rol, venta y RLS verificados |
 | Edge Function `admin-usuarios` | Desplegada y probada |
-| Instalador `.exe` | Compilado y publicado en [Releases v1.0.1](https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.1) |
+| Instalador `.exe` | Compilado y publicado en [Releases v1.0.2](https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.2) |
+| Actualizaciones | Aviso en la web y descarga/instalación automática en Windows |
 | Aplicación del esquema en el proyecto Supabase | **Aplicado y verificado** (19 tablas, 17 funciones, 5 vistas, RLS 19/19) |
 | Facturación electrónica SRI | Módulo preparado; autorización real pendiente de certificado |
 
@@ -50,6 +51,8 @@ El detalle cronológico está en [PROGRESS.md](PROGRESS.md), las tareas en
 - **Auditoría** de altas, cambios y bajas sobre las tablas sensibles.
 - **Facturación interna**: preparación de comprobantes y estado SRI, sin simular autorizaciones.
 - **Realtime**: el dashboard, el inventario y la caja se refrescan ante cambios.
+- **Actualizaciones**: la web avisa cuando hay una versión nueva; la app de Windows
+  la descarga y se reinicia para instalarla. La versión se publica en `version.json`.
 
 ---
 
@@ -126,8 +129,8 @@ npm run dist    # instalador NSIS en dist/
 ### 6. Pruebas
 
 ```bash
-npm test        # 25 pruebas unitarias
-npm run test:e2e   # 8 pruebas Playwright (Chromium + móvil)
+npm test        # 28 pruebas unitarias
+npm run test:e2e   # 12 pruebas Playwright (Chromium + móvil)
 ```
 
 Las pruebas contra el Supabase real necesitan credenciales en el entorno:
@@ -147,12 +150,16 @@ npm run e2e:venta   # venta completa, stock y anulación
 .
 ├─ index.html                 # shell, login y carga de scripts
 ├─ main.js                    # proceso principal de Electron (endurecido)
+├─ preload.js                 # puente seguro para las actualizaciones
+├─ version.json               # última versión publicada (aviso web)
 ├─ package.json               # scripts y configuración de electron-builder
 ├─ css/
 │  ├─ styles.css              # sistema de diseño
 │  └─ vendor/                 # Bootstrap, Bootstrap Icons
 ├─ js/
 │  ├─ config.js               # URL + publishable key de Supabase
+│  ├─ version.js              # versión generada desde package.json
+│  ├─ actualizaciones.js      # aviso web y estados de electron-updater
 │  ├─ supabaseClient.js       # cliente único (window.supabaseClient)
 │  ├─ core/                   # formato, carrito, UI, autenticación
 │  ├─ pages/                  # un archivo por módulo

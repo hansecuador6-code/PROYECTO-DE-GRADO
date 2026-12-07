@@ -47,5 +47,9 @@ fase: frontend operativo + endurecimiento Electron
 [2026-12-07] OK  · Instalador 1.0.1 compilado con la corrección del menú
 [2026-12-07] OK  · Release v1.0.1 publicada; digest verificado por GitHub
 [2026-12-07] OK  · Arranque del .exe 1.0.1 comprobado (ventana y proceso)
+[2026-12-07] OK  · Aviso web de versión nueva (version.json + píldora en topbar)
+[2026-12-07] OK  · Actualizador Electron con electron-updater (aviso, descarga, reinicio)
+[2026-12-07] OK  · 28/28 unitarias y 12/12 E2E en verde
+[2026-12-07] OK  · Instalador 1.0.2 compilado con app-update.yml y latest.yml
 [2026-12-07] PEND · Concurrencia, respaldo/restauración e instalador en equipo limpio
 [2026-12-07] INFO · SRI: módulo preparado; autorización real depende de certificado y firma externos

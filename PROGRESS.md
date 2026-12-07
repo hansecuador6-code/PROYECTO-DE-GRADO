@@ -225,6 +225,21 @@ Se recompiló el instalador para incluir la corrección del menú del encargado.
 - Release `v1.0.1` publicada con el instalador adjunto; GitHub reporta el mismo
   tamaño y `sha256`. `v1.0.0` queda como histórica.
 
+### 15. Detección de versiones nuevas
+
+- La web compara `js/version.js` con `version.json` del mismo sitio (caché de 6 h)
+  y muestra una píldora en la barra superior cuando hay una versión mayor.
+- El menú del usuario incluye **Buscar actualizaciones** y la versión instalada.
+- El escritorio usa `electron-updater` con `autoDownload = false`: primero avisa,
+  luego descarga con progreso y finalmente ofrece **Reiniciar e instalar**.
+- `main.js` revisa al arrancar (7 s) y cada 6 horas. `preload.js` expone solo los
+  métodos necesarios mediante `contextBridge`; el renderer sigue sin Node.
+- `package.json` publica con proveedor GitHub y `npm run dist` sincroniza
+  `version.json` y `js/version.js`.
+- Verificado: 28/28 unitarias y 12/12 E2E; el aviso se probó interceptando
+  `version.json` con 99.0.0 en Chromium y Pixel 7. El instalador 1.0.2 incluye
+  `app-update.yml`, `latest.yml` y el `.blockmap` para futuras actualizaciones.
+
 ---
 
 ## Pendiente inmediato

@@ -27,14 +27,20 @@ main.js                  proceso principal (Node)
 ├─ ventana única
 ├─ sandbox + contextIsolation
 ├─ bloqueo de navegación externa
+├─ actualizaciones con electron-updater
 └─ carga index.html con loadFile
+
+preload.js               puente mínimo (contextBridge)
+└─ versión, estado y acciones de actualización
 
 index.html + js/ + css/  renderer (sin Node)
 └─ habla con Supabase por HTTPS
 ```
 
-No hay `preload.js` porque el renderer no necesita APIs del sistema. Todo pasa por
-HTTP hacia Supabase. Esto reduce la superficie de ataque.
+`preload.js` no expone Node ni `ipcRenderer`: solo seis métodos acotados para
+consultar la versión, revisar/descargar/instalar actualizaciones y escuchar su
+estado. Todo lo demás sigue pasando por HTTP hacia Supabase. Esto mantiene la
+superficie de ataque pequeña.
 
 ---
 
@@ -46,6 +52,7 @@ npm run serve          # alternativa web en http://localhost:8080
 npm run icono          # regenera assets/icon.png y assets/icon.ico
 npm run dist           # instalador NSIS x64 en dist/
 npm run dist:portable  # ejecutable portable sin instalación
+npm run version:sync   # sincroniza package.json → js/version.js y version.json
 npm run checksum       # dist/SHA256SUMS.txt con el hash del instalador
 ```
 
@@ -98,8 +105,8 @@ Resultado típico:
 
 ```
 dist/
-├─ Bar Escolar Setup 1.0.1.exe
-├─ Bar Escolar 1.0.1.exe
+├─ Bar Escolar Setup 1.0.2.exe
+├─ Bar Escolar 1.0.2.exe
 ├─ latest.yml
 └─ win-unpacked/
 ```
@@ -156,12 +163,58 @@ El tamaño y la posición de la ventana se guardan en
 
 ---
 
-## 7. Datos y actualización
+## 7. Datos y versiones
 
 - La app **no guarda datos locales** del negocio: todo vive en Supabase.
 - Solo persiste la preferencia de ventana y, si se marca, el correo recordado.
-- Actualizar = descargar e instalar el `.exe` nuevo. No hay auto-update todavía.
+- La versión se toma de `package.json`. `npm run dist` la copia a `js/version.js`,
+  que es la que muestra la web.
 - Si cambias la URL o la clave de Supabase, debes recompilar.
+
+### 7.1 Actualizaciones automáticas
+
+La app instalada (NSIS) revisa las releases de GitHub al abrir y cada 6 horas:
+
+1. `electron-updater` consulta `latest.yml` de la última release.
+2. Si hay una versión mayor, el proceso principal envía el estado al renderer y
+   aparece la píldora **v1.0.x** en la barra superior.
+3. Al pulsarla, el usuario puede descargar el instalador (con barra de progreso).
+4. Al terminar, el botón cambia a **Reiniciar e instalar**; la app se cierra, se
+   actualiza y vuelve a abrir.
+
+Mientras descarga o después de descargar, la app sigue funcionando. Nunca se
+instala nada sin que el usuario acepte. La comprobación manual está en el menú
+del usuario → **Buscar actualizaciones**.
+
+**Requisitos para publicar una versión que actualice a las anteriores:**
+
+1. Cambia `version` en `package.json` (por ejemplo `1.0.3`).
+2. Ejecuta `npm run dist`. Genera el `.exe`, el `.blockmap` y `latest.yml`.
+3. Publica una release `v1.0.3` con **tres** archivos:
+   - `Bar-Escolar-Setup-1.0.3.exe`
+   - `Bar-Escolar-Setup-1.0.3.exe.blockmap`
+   - `latest.yml`
+4. Sube `version.json` actualizado (lo genera `npm run dist`) para que la web
+   también avise.
+5. No borres `latest.yml` de las releases: es el índice que consulta el
+   actualizador.
+
+La web no usa la API de GitHub: lee `/version.json` del mismo sitio (sin límite
+de peticiones ni claves). Si `version.json` no se actualiza, la web no avisa,
+aunque el escritorio sí lo detecte por `latest.yml`.
+
+**Limitaciones conocidas:**
+
+- Solo funciona con la versión **instalada**; el ejecutable portable no se
+  actualiza solo.
+- El `.exe` no está firmado; SmartScreen puede advertir igual que en la
+  instalación inicial.
+- Si una release no incluye `latest.yml`, la comprobación falla en silencio y la
+  app sigue funcionando con la versión actual.
+
+**Probar el flujo sin publicar:** con `BE_DEV_UPDATE=1` y un `dev-app-update.yml`
+apuntando a un feed de prueba, `npm start` ejecuta la misma lógica en desarrollo.
+Ese archivo no se versiona.
 
 ---
 
@@ -195,7 +248,8 @@ El tamaño y la posición de la ventana se guardan en
 ## 10. Distribución
 
 1. Compila con `npm run dist`.
-2. Publica el `.exe` en GitHub Releases (ver [publicacion.md](publicacion.md)).
+2. Publica el `.exe`, su `.blockmap` y `latest.yml` en GitHub Releases
+   (ver [publicacion.md](publicacion.md)).
 3. Entrega la URL del Release, no el archivo por correo.
 4. Documenta la versión y los cambios.
 5. Conserva el instalador anterior por si hay que revertir.

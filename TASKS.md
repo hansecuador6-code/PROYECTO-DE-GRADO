@@ -68,9 +68,11 @@ Leyenda: `[x]` hecho y verificado · `[~]` escrito pero no verificado en entorno
 - [x] Persistencia de tamaño/posición.
 - [x] Icono `.ico` generado.
 - [x] Configuración NSIS en `package.json`.
-- [x] Compilar `npm run dist`: `dist/Bar Escolar Setup 1.0.1.exe` (102 741 585 bytes).
+- [x] Compilar `npm run dist`: `dist/Bar Escolar Setup 1.0.2.exe` (102 943 992 bytes).
 - [x] Prueba de arranque del ejecutable empaquetado (ventana "Bar Escolar · Sistema de Gestión").
-- [x] Instalador 1.0.1 arranca y contiene la corrección del menú.
+- [x] Instalador 1.0.2 arranca y contiene la corrección del menú.
+- [x] Actualizador con `electron-updater`: aviso, descarga y reinicio.
+- [x] Aviso web con `version.json` y botón "Buscar actualizaciones".
 - [x] `npm run checksum` → `dist/SHA256SUMS.txt`.
 - [ ] Probar instalación y desinstalación en un equipo limpio.
 - [ ] Firmar el ejecutable (opcional, requiere certificado de código).
@@ -80,8 +82,9 @@ Leyenda: `[x]` hecho y verificado · `[~]` escrito pero no verificado en entorno
 - [x] 10 pruebas del carrito.
 - [x] 9 pruebas de formato/validaciones.
 - [x] 6 pruebas de estructura, seguridad y SQL.
-- [x] 25/25 unitarias en verde.
-- [x] 8/8 E2E en verde (Chromium + Pixel 7).
+- [x] 3 pruebas de versiones y actualizaciones.
+- [x] 28/28 unitarias en verde.
+- [x] 12/12 E2E en verde (Chromium + Pixel 7).
 - [x] Pruebas E2E con Supabase real: login, menú por rol, dashboard y productos.
 - [x] Venta completa por la interfaz con descuento de stock y anulación.
 - [x] RLS con encargado: sin gastos, auditoría, configuración ni cambio de rol.
@@ -108,9 +111,9 @@ Leyenda: `[x]` hecho y verificado · `[~]` escrito pero no verificado en entorno
 ## 7. Publicación
 
 - [x] Publicar la web en GitHub Pages (repositorio privado requiere Pro).
-- [x] Publicar el `.exe` en GitHub Releases (`v1.0.1`; `v1.0.0` queda histórica).
+- [x] Publicar el `.exe` en GitHub Releases (`v1.0.2`; `v1.0.0` y `v1.0.1` quedan históricas).
 - [ ] Verificar la descarga e instalación desde Releases.
-- [x] Etiquetar la versión `v1.0.1`.
+- [x] Etiquetar la versión `v1.0.2`.
 
 ## 8. Facturación electrónica (SRI)
 

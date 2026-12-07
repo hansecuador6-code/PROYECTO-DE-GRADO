@@ -60,11 +60,18 @@ Verifican que el proyecto esté coherente y seguro:
    `float`/`double precision`.
 6. La facturación no simula autorización del SRI.
 
+### `tests/actualizaciones.test.js` — 3 pruebas
+
+1. Comparación de versiones (`1.0.10 > 1.0.9`, prefijo `v`, sufijos).
+2. `package.json`, `js/version.js` y `version.json` tienen la misma versión.
+3. El aviso está conectado: scripts en `index.html`, `electron-updater` en las
+   dependencias, `preload.js` empaquetado y `build.publish` con el repositorio.
+
 ### Resultado real
 
 ```
-25 tests
-25 pass
+28 tests
+28 pass
 0 fail
 ```
 
@@ -83,22 +90,28 @@ Archivo: `tests/e2e/arranque.spec.js`. Se ejecutan en dos proyectos: **Chromium*
 | Credenciales vacías | Mensaje de validación sin recargar |
 | Ver contraseña | Alterna `password` ↔ `text` |
 | Vista móvil | Panel lateral oculto, formulario visible |
+| Aviso de versión | No aparece si `version.json` coincide con la versión local |
+| Actualización simulada | `version.json` con 99.0.0 muestra la píldora y el detalle |
 
 ### Resultado real
 
 ```
-Running 8 tests using 2 workers
+Running 12 tests using 2 workers
 
-ok 1 [movil]    muestra el inicio de sesión y carga las librerías
-ok 2 [chromium] muestra el inicio de sesión y carga las librerías
-ok 3 [movil]    valida credenciales vacías sin recargar
-ok 4 [chromium] valida credenciales vacías sin recargar
-ok 5 [chromium] el botón de ver contraseña alterna el tipo de input
-ok 6 [movil]    el botón de ver contraseña alterna el tipo de input
-ok 7 [chromium] en móvil el panel lateral de login se oculta
-ok 8 [movil]    en móvil el panel lateral de login se oculta
+ok 1  [chromium] arranque: login y librerías
+ok 2  [chromium] actualización: sin aviso si la versión es la misma
+ok 3  [chromium] arranque: credenciales vacías
+ok 4  [chromium] actualización: muestra 99.0.0 y abre el detalle
+ok 5  [chromium] arranque: ver contraseña
+ok 6  [chromium] arranque: panel móvil oculto
+ok 7  [movil]    actualización: sin aviso si la versión es la misma
+ok 8  [movil]    arranque: login y librerías
+ok 9  [movil]    actualización: muestra 99.0.0 y abre el detalle
+ok 10 [movil]    arranque: credenciales vacías
+ok 11 [movil]    arranque: ver contraseña
+ok 12 [movil]    arranque: panel móvil oculto
 
-8 passed (54.1s)
+12 passed (34.5s)
 ```
 
 ### Requisitos
