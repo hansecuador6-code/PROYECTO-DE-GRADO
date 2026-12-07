@@ -1,0 +1,24 @@
+{
+  "name": "proyecto-de-grado",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Proyecto de grado 2026-2027",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "serve": "npx http-server . -p 8080 -c-1"
+  },
+  "build": {
+    "appId": "com.hans.proyectodegrado",
+    "productName": "Proyecto de Grado",
+    "files": ["index.html", "css/**", "js/**", "main.js"],
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0"
+  }
+}
