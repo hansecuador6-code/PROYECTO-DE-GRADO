@@ -1,0 +1,204 @@
+# Aplicación de escritorio
+
+Bar Escolar se distribuye como aplicación de Windows mediante Electron y
+electron-builder. Es el mismo cliente web, empaquetado con un proceso principal
+endurecido.
+
+---
+
+## 1. Por qué Electron
+
+| Alternativa | Problema |
+| --- | --- |
+| Solo web | Requiere navegador y URL; menos "instalable" para el bar |
+| PWA | Instalación irregular en Windows; sin icono de escritorio garantizado |
+| App nativa | Duplicaría la interfaz y el equipo no maneja ese stack |
+| Electron | Reutiliza todo el frontend y genera un `.exe` |
+
+El renderer no tiene acceso a Node: la app es esencialmente la web dentro de una
+ventana, con la misma CSP.
+
+---
+
+## 2. Arquitectura de la aplicación
+
+```
+main.js                  proceso principal (Node)
+├─ ventana única
+├─ sandbox + contextIsolation
+├─ bloqueo de navegación externa
+└─ carga index.html con loadFile
+
+index.html + js/ + css/  renderer (sin Node)
+└─ habla con Supabase por HTTPS
+```
+
+No hay `preload.js` porque el renderer no necesita APIs del sistema. Todo pasa por
+HTTP hacia Supabase. Esto reduce la superficie de ataque.
+
+---
+
+## 3. Comandos
+
+```bash
+npm start              # abre la app en modo desarrollo
+npm run serve          # alternativa web en http://localhost:8080
+npm run icono          # regenera assets/icon.png y assets/icon.ico
+npm run dist           # instalador NSIS x64 en dist/
+npm run dist:portable  # ejecutable portable sin instalación
+```
+
+`npm start` usa el Electron local. En modo desarrollo, DevTools está disponible;
+en producción se deshabilita.
+
+---
+
+## 4. Configuración de electron-builder
+
+En `package.json`:
+
+```json
+{
+  "build": {
+    "appId": "com.hans.bar-escolar",
+    "productName": "Bar Escolar",
+    "asar": true,
+    "directories": { "output": "dist", "buildResources": "assets" },
+    "files": ["index.html", "main.js", "css/**/*", "js/**/*", "assets/**/*"],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [{ "target": "nsis", "arch": ["x64"] }]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
+```
+
+- `asar: true` empaqueta el código en un archivo, sin exponer la estructura.
+- `oneClick: false` permite elegir carpeta de instalación.
+- `perMachine: false` instala por usuario, sin pedir administrador.
+- `files` excluye pruebas, Supabase y `node_modules` del paquete.
+
+---
+
+## 5. Compilar el instalador
+
+```bash
+npm run dist
+```
+
+Resultado típico:
+
+```
+dist/
+├─ Bar Escolar Setup 1.0.0.exe
+├─ Bar Escolar 1.0.0.exe
+├─ latest.yml
+└─ win-unpacked/
+```
+
+- **Setup**: instalador NSIS con accesos directos y desinstalador.
+- **win-unpacked**: versión sin empaquetar para probar rápido.
+- **latest.yml**: metadatos para actualizaciones automáticas (no configuradas aún).
+
+### Si falla la descarga de artefactos
+
+electron-builder descarga herramientas de NSIS y `winCodeSign` la primera vez.
+Si hay proxy o firewall:
+
+```bash
+set ELECTRON_BUILDER_CACHE=C:\electron-cache
+set ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
+npm run dist
+```
+
+### Firma de código (opcional)
+
+Windows SmartScreen advierte sobre instaladores sin firma. Para firmar:
+
+```bash
+set CSC_LINK=C:\ruta\certificado.pfx
+set CSC_KEY_PASSWORD=clave
+npm run dist
+```
+
+Requiere un certificado de código de una autoridad reconocida. No es obligatorio
+para uso interno; sí recomendable para distribución amplia.
+
+---
+
+## 6. Endurecimiento aplicado
+
+`main.js` configura:
+
+| Opción | Valor | Efecto |
+| --- | --- | --- |
+| `sandbox` | `true` | Renderer aislado del sistema |
+| `contextIsolation` | `true` | Sin acceso compartido al contexto de Node |
+| `nodeIntegration` | `false` | No hay `require` en el renderer |
+| `webSecurity` | `true` | Same-origin y CSP activas |
+| `devTools` | solo en dev | Producción sin inspector |
+| Instancia única | `requestSingleInstanceLock` | Evita dos cajas en paralelo |
+| `will-navigate` | bloquea fuera de `file://` | Enlaces externos al navegador |
+| `setWindowOpenHandler` | deniega | Sin ventanas nuevas |
+| `will-attach-webview` | bloquea | Sin `webview` |
+| Permisos | portapapeles y fullscreen | Nada más |
+
+El tamaño y la posición de la ventana se guardan en
+`%APPDATA%/Bar Escolar/ventana.json` y se restauran al abrir.
+
+---
+
+## 7. Datos y actualización
+
+- La app **no guarda datos locales** del negocio: todo vive en Supabase.
+- Solo persiste la preferencia de ventana y, si se marca, el correo recordado.
+- Actualizar = descargar e instalar el `.exe` nuevo. No hay auto-update todavía.
+- Si cambias la URL o la clave de Supabase, debes recompilar.
+
+---
+
+## 8. Pruebas en un equipo limpio
+
+1. Copia el instalador a una máquina sin Node ni el proyecto.
+2. Ejecuta el `.exe`. Si SmartScreen advierte, elige **Más información → Ejecutar**.
+3. Instala en la carpeta por defecto o elige otra.
+4. Abre **Bar Escolar** desde el escritorio.
+5. Inicia sesión con el administrador.
+6. Registra una venta de prueba y compruébala en el dashboard.
+7. Cierra, reabre y verifica que el tamaño de ventana se conserva.
+8. Desinstala desde **Configuración → Aplicaciones**.
+9. Comprueba que no quedan accesos directos ni procesos abiertos.
+
+---
+
+## 9. Problemas frecuentes
+
+| Síntoma | Causa | Solución |
+| --- | --- | --- |
+| Ventana en blanco | Falta un script o error de JS | `npm start`, abre DevTools |
+| No conecta a Supabase | `js/config.js` incorrecto o sin internet | Revisa URL, clave y red |
+| "No se puede acceder al archivo" | App instalada en carpeta protegida | Instala por usuario, no en `Program Files` a mano |
+| SmartScreen bloquea | Sin firma de código | Ejecutar de todos modos o firmar |
+| Dos ventanas | Se evita con instancia única; si pasa, hay dos versiones abiertas | Cierra la otra |
+| El instalador no compila | Faltan permisos o caché corrupta | Borra `dist/` y `node_modules/.cache`, reintenta |
+
+---
+
+## 10. Distribución
+
+1. Compila con `npm run dist`.
+2. Publica el `.exe` en GitHub Releases (ver [publicacion.md](publicacion.md)).
+3. Entrega la URL del Release, no el archivo por correo.
+4. Documenta la versión y los cambios.
+5. Conserva el instalador anterior por si hay que revertir.
+
+> El instalador no incluye credenciales: cada instalación se conecta al mismo
+> Supabase con la publishable key incluida en `js/config.js`. Las cuentas y los
+> datos son los del proyecto, no los del equipo.

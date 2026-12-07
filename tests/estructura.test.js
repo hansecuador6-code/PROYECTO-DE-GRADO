@@ -1,0 +1,77 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync, existsSync, readdirSync } = require("node:fs");
+const { join, resolve } = require("node:path");
+
+const RAIZ = resolve(__dirname, "..");
+const leer = (ruta) => readFileSync(join(RAIZ, ruta), "utf8");
+
+test("index.html referencia scripts existentes y carga las páginas", () => {
+  const html = leer("index.html");
+  const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(scripts.length >= 20, "debe cargar todos los módulos");
+  for (const ruta of scripts) {
+    assert.ok(existsSync(join(RAIZ, ruta)), `falta ${ruta}`);
+  }
+  for (const pagina of ["dashboard", "ventas", "caja", "inventario", "productos",
+    "categorias", "proveedores", "clientes", "compras", "gastos", "reportes",
+    "usuarios", "configuracion", "auditoria", "facturacion"]) {
+    assert.ok(scripts.includes(`js/pages/${pagina}.js`), `falta la página ${pagina}`);
+  }
+});
+
+test("index.html define una CSP sin eval y con Supabase permitido", () => {
+  const html = leer("index.html");
+  assert.match(html, /Content-Security-Policy/);
+  assert.match(html, /connect-src 'self' https:\/\/\*\.supabase\.co/);
+  assert.doesNotMatch(html, /unsafe-eval/);
+});
+
+test("el cliente nunca contiene service_role ni claves secretas", () => {
+  const sospechosas = [];
+  const recorrer = (dir) => {
+    for (const entrada of readdirSync(dir, { withFileTypes: true })) {
+      if (entrada.name === "vendor" || entrada.name === "node_modules") continue;
+      const ruta = join(dir, entrada.name);
+      if (entrada.isDirectory()) recorrer(ruta);
+      else if (/\.(js|html|sql|json|md)$/i.test(entrada.name)) {
+        const texto = readFileSync(ruta, "utf8");
+        if (/service_role\s*[:=]|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9/.test(texto)) {
+          sospechosas.push(ruta);
+        }
+      }
+    }
+  };
+  recorrer(join(RAIZ, "js"));
+  const html = leer("index.html");
+  assert.doesNotMatch(html, /service_role\s*[:=]/);
+  assert.deepEqual(sospechosas, []);
+});
+
+test("las migraciones y el script consolidado existen", () => {
+  const migraciones = readdirSync(join(RAIZ, "supabase", "migrations")).filter((f) => f.endsWith(".sql"));
+  assert.deepEqual(migraciones.sort(), [
+    "001_esquema.sql", "002_funciones.sql", "003_rls.sql",
+    "004_vistas.sql", "005_storage.sql", "006_ajustes.sql",
+  ]);
+  const todo = leer("supabase/aplicar-todo.sql");
+  for (const rpc of ["confirmar_venta", "confirmar_compra", "abrir_caja", "cerrar_caja",
+    "registrar_gasto", "anular_venta", "ajustar_inventario", "resumen_dashboard"]) {
+    assert.ok(todo.includes(`function public.${rpc}`), `falta ${rpc} en aplicar-todo.sql`);
+  }
+  assert.ok(todo.includes("enable row level security"), "faltan políticas RLS");
+});
+
+test("las funciones transaccionales bloquean filas antes de descontar stock", () => {
+  const sql = leer("supabase/migrations/002_funciones.sql");
+  assert.match(sql, /for update/);
+  assert.match(sql, /stock insuficiente/i);
+  assert.doesNotMatch(sql, /double precision|float8|real\b/i);
+});
+
+test("la facturación no simula autorización del SRI", () => {
+  const pagina = leer("js/pages/facturacion.js");
+  assert.match(pagina, /No autorizado por el SRI/);
+  assert.match(pagina, /no simula/i);
+  assert.doesNotMatch(pagina, /estado:\s*["']autorizada["']/);
+});

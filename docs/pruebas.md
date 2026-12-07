@@ -1,0 +1,281 @@
+# Pruebas
+
+Qué se prueba, cómo se ejecuta y qué resultados se obtuvieron realmente. No se
+registran resultados inventados: si una prueba no se ejecutó, figura como pendiente.
+
+---
+
+## 1. Herramientas
+
+| Tipo | Herramienta | Comando |
+| --- | --- | --- |
+| Unitarias / estructura | `node:test` (nativo) | `npm test` |
+| Extremo a extremo | Playwright | `npm run test:e2e` |
+| SQL | Manual en Supabase | ver sección 5 |
+
+Sin Jest, sin Mocha: el runner nativo de Node evita dependencias y arranca en
+segundos.
+
+---
+
+## 2. Pruebas unitarias
+
+### `tests/carrito.test.js` — 10 pruebas
+
+Lógica pura del carrito (`js/core/carrito.js`), sin DOM:
+
+1. Agregar un producto y calcular subtotal.
+2. Sumar cantidades del mismo producto.
+3. Rechazar cantidades por encima del stock.
+4. Rechazar productos sin existencias.
+5. Cantidad cero elimina el artículo.
+6. Cambiar cantidad por encima del stock lanza error.
+7. Calcular descuento e impuesto sobre subtotal − descuento.
+8. El descuento no puede superar el subtotal.
+9. El payload solo contiene `producto_id` y `cantidad`.
+10. Vaciar deja el carrito sin artículos.
+
+### `tests/formato.test.js` — 9 pruebas
+
+1. Dinero con dos decimales.
+2. Fecha `DD/MM/AAAA` en zona Guayaquil.
+3. Fecha y hora en formato 24 h.
+4. `isoDia` devuelve `AAAA-MM-DD`.
+5. Escape de HTML peligroso.
+6. Redondeo sin errores de coma flotante (`0.1 + 0.2`, `1.005`).
+7. Validación de cédula ecuatoriana (válida e inválida).
+8. Validación de RUC (persona natural, sociedad, longitud incorrecta).
+9. Iniciales para avatares.
+
+### `tests/estructura.test.js` — 6 pruebas
+
+Verifican que el proyecto esté coherente y seguro:
+
+1. `index.html` referencia scripts existentes y carga las 15 páginas.
+2. CSP sin `eval` y con Supabase permitido.
+3. El cliente no contiene `service_role` ni JWT de servicio.
+4. Existen las migraciones 001–006 y el script consolidado con las RPC.
+5. Las funciones transaccionales usan `for update`, validan stock y no usan
+   `float`/`double precision`.
+6. La facturación no simula autorización del SRI.
+
+### Resultado real
+
+```
+25 tests
+25 pass
+0 fail
+```
+
+---
+
+## 3. Pruebas E2E (Playwright)
+
+Archivo: `tests/e2e/arranque.spec.js`. Se ejecutan en dos proyectos: **Chromium**
+(escritorio) y **Pixel 7** (móvil). El servidor estático lo levanta Playwright con
+`node scripts/servir.mjs`.
+
+| Prueba | Qué verifica |
+| --- | --- |
+| Arranque | Login visible, pantalla de carga oculta, sin errores de página |
+| Librerías | `supabase`, cliente, Bootstrap, Chart.js, jsPDF, XLSX y carrito cargados |
+| Credenciales vacías | Mensaje de validación sin recargar |
+| Ver contraseña | Alterna `password` ↔ `text` |
+| Vista móvil | Panel lateral oculto, formulario visible |
+
+### Resultado real
+
+```
+Running 8 tests using 2 workers
+
+ok 1 [movil]    muestra el inicio de sesión y carga las librerías
+ok 2 [chromium] muestra el inicio de sesión y carga las librerías
+ok 3 [movil]    valida credenciales vacías sin recargar
+ok 4 [chromium] valida credenciales vacías sin recargar
+ok 5 [chromium] el botón de ver contraseña alterna el tipo de input
+ok 6 [movil]    el botón de ver contraseña alterna el tipo de input
+ok 7 [chromium] en móvil el panel lateral de login se oculta
+ok 8 [movil]    en móvil el panel lateral de login se oculta
+
+8 passed (54.1s)
+```
+
+### Requisitos
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+Si el puerto 8080 está ocupado, cambia `PORT` en `playwright.config.js` o detén el
+otro proceso.
+
+---
+
+## 4. Pruebas manuales de interfaz
+
+Checklist para una revisión antes de entregar. Marca solo lo que hayas visto.
+
+### Sesión
+
+- [ ] Login con credenciales correctas entra al dashboard.
+- [ ] Credenciales incorrectas muestran error claro.
+- [ ] Cerrar sesión vuelve al login y bloquea rutas por hash.
+- [ ] "Recordar mi correo" guarda el correo, no la contraseña.
+- [ ] Cambio de contraseña funciona y la nueva permite entrar.
+
+### Roles
+
+- [ ] El encargado no ve Usuarios, Configuración, Reportes, Gastos ni Auditoría.
+- [ ] El encargado no puede abrir `#/usuarios` escribiendo la URL.
+- [ ] El encargado con `puede_compras` ve Compras; sin permiso, no.
+- [ ] Un usuario desactivado no puede operar.
+
+### Venta
+
+- [ ] Agregar, sumar y quitar productos actualiza el total.
+- [ ] No se puede superar el stock.
+- [ ] Descuento e IVA se calculan bien.
+- [ ] Cobrar descuenta stock y crea el número de venta.
+- [ ] El PDF y la impresión muestran los datos correctos.
+- [ ] Anular devuelve el stock y pide motivo.
+
+### Caja
+
+- [ ] Abrir caja impide una segunda apertura del mismo usuario.
+- [ ] Ingreso y egreso actualizan el saldo esperado.
+- [ ] Venta en efectivo suma; tarjeta no.
+- [ ] Cerrar caja calcula la diferencia.
+- [ ] La caja cerrada no admite movimientos.
+
+### Compras e inventario
+
+- [ ] Confirmar compra sube el stock y actualiza el costo.
+- [ ] Anular compra revierte el stock.
+- [ ] El ajuste manual deja movimiento y auditoría.
+- [ ] La alerta de stock bajo aparece en el umbral configurado.
+
+### Reportes y exportación
+
+- [ ] Los filtros de fecha respetan la zona horaria.
+- [ ] Ventas anuladas no suman en los totales.
+- [ ] PDF y Excel descargan con datos reales.
+- [ ] El reporte financiero cuadra: ventas − compras − gastos.
+
+### Responsive
+
+- [ ] 1366×768: sidebar y tablas legibles, sin scroll horizontal innecesario.
+- [ ] 1920×1080: el contenido no se estira en exceso.
+- [ ] 390×844: menú hamburguesa, POS apilado, botones tocables.
+
+### Escritorio
+
+- [ ] `npm start` abre la ventana y carga la app.
+- [ ] Los enlaces externos se abren en el navegador, no dentro de Electron.
+- [ ] El tamaño de ventana se conserva al reabrir.
+- [ ] Una segunda instancia no abre otra ventana.
+
+---
+
+## 5. Pruebas de base de datos
+
+Ejecutar en el SQL Editor **después** de aplicar el esquema, en un proyecto de
+pruebas (no en producción con datos reales).
+
+### 5.1 Estructura
+
+```sql
+select table_name from information_schema.tables
+ where table_schema = 'public' order by 1;
+-- Deben aparecer 19 tablas
+
+select count(*) from pg_policies where schemaname = 'public';
+-- Debe ser > 0
+```
+
+### 5.2 Venta descuenta stock
+
+```sql
+select stock from public.productos where codigo = 'BEB-001';
+-- anota el valor
+select public.confirmar_venta(
+  '[{"producto_id":"<uuid>","cantidad":2}]'::jsonb,
+  1, null, 0, 15
+);
+select stock from public.productos where codigo = 'BEB-001';
+-- debe haber bajado 2
+```
+
+### 5.3 No se puede sobrevender
+
+En dos sesiones simultáneas, vender más que el stock:
+
+```sql
+select public.confirmar_venta(
+  '[{"producto_id":"<uuid>","cantidad":9999}]'::jsonb,
+  1, null, 0, 15
+);
+-- ERROR: Stock insuficiente para ...
+```
+
+### 5.4 RLS
+
+Con un JWT de encargado (desde el cliente):
+
+```sql
+-- debe devolver solo sus propias ventas
+select * from public.ventas;
+-- debe fallar o devolver vacío
+select * from public.gastos;
+```
+
+### 5.5 Caja
+
+```sql
+select public.abrir_caja(20, 'prueba');
+select public.abrir_caja(20, 'prueba');
+-- ERROR: ya existe una caja abierta para este usuario
+```
+
+### 5.6 Dinero sin float
+
+```sql
+select data_type, numeric_precision, numeric_scale
+  from information_schema.columns
+ where table_schema = 'public'
+   and column_name in ('total','subtotal','precio_venta','valor');
+-- todos numeric, ninguno double precision
+```
+
+---
+
+## 6. Pruebas pendientes (requieren entorno real)
+
+Estas no se ejecutaron porque el esquema aún no está aplicado en Supabase o porque
+necesitan dos sesiones:
+
+- [ ] E2E autenticado con Supabase real (venta completa).
+- [ ] Concurrencia: dos navegadores vendiendo el último producto.
+- [ ] Restauración de un respaldo `pg_dump`.
+- [ ] Edge Function `admin-usuarios` desplegada: crear usuario y enlace.
+- [ ] Instalador en equipo limpio (instalar, usar, desinstalar).
+
+No se marcan como exitosas hasta ejecutarlas.
+
+---
+
+## 7. Interpretar un fallo
+
+| Mensaje | Dónde mirar |
+| --- | --- |
+| `Cannot find module` | `npm install` incompleto o ruta mal escrita |
+| `pageerror` en E2E | Consola del navegador; script faltante o error de sintaxis |
+| `new row violates row-level security` | Escritura directa sin RPC o rol incorrecto |
+| `Stock insuficiente` | Comportamiento esperado si el stock ya se agotó |
+| Timeout en Playwright | Servidor no levantó o puerto ocupado |
+
+Para depurar una prueba E2E con navegador visible:
+
+```bash
+npx playwright test --headed --debug
+```

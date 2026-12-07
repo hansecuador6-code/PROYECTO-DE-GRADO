@@ -1,0 +1,28 @@
+# Bar Escolar · estado de construcción
+# Archivo de seguimiento rápido. El detalle narrativo está en PROGRESS.md.
+# Formato: [fecha] estado · módulo · nota
+
+proyecto: Bar Escolar (PROYECTO-DE-GRADO)
+actualizado: 2026-12-07
+fase: frontend operativo + endurecimiento Electron
+
+[2026-12-07] OK  · Repositorio y Supabase conectados (URL + publishable key en js/config.js)
+[2026-12-07] OK  · SQL 001..006 escritos (esquema, funciones, RLS, vistas, storage, ajustes)
+[2026-12-07] OK  · seed_demo.sql con datos marcados es_demo
+[2026-12-07] OK  · Sistema de diseño css/styles.css + assets/logo.svg
+[2026-12-07] OK  · Núcleo JS: formato, carrito, ui, auth
+[2026-12-07] OK  · Router/shell y login en js/app.js
+[2026-12-07] OK  · Páginas: dashboard, ventas (POS), caja, inventario, productos, categorías,
+                   proveedores, clientes, compras, gastos, reportes
+[2026-12-07] OK  · Páginas: usuarios, configuración, auditoría, facturación (comprobante interno)
+[2026-12-07] OK  · npm install (electron incluido)
+[2026-12-07] OK  · main.js endurecido (sandbox, single instance, navegación bloqueada)
+[2026-12-07] OK  · scripts/servir.mjs, scripts/generar-icono.mjs, package.json de distribución
+[2026-12-07] OK  · Generar assets/icon.ico y assets/icon.png
+[2026-12-07] OK  · Concatenar migraciones en supabase/aplicar-todo.sql
+[2026-12-07] OK  · Pruebas unitarias 25/25 y E2E Playwright 8/8
+[2026-12-07] PEND · Documentación en docs/ y manuales (en curso)
+[2026-12-07] PEND · Compilar instalador .exe con electron-builder
+[2026-12-07] PEND · Aplicar esquema en Supabase (requiere SQL Editor o credenciales DDL)
+[2026-12-07] INFO · Bloqueo: no hay service_role ni contraseña de base de datos en el entorno
+[2026-12-07] INFO · SRI: módulo preparado; autorización real depende de certificado y firma externos

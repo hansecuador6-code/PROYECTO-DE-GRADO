@@ -1,0 +1,137 @@
+# PROGRESS · Bitácora de construcción
+
+Registro cronológico de lo hecho, lo verificado y lo que queda pendiente.
+El estado rápido está en `.progress`; las tareas en `TASKS.md` y las decisiones
+técnicas en `DECISIONS.md`.
+
+---
+
+## 2026-12-07 · Sesión de construcción
+
+### 1. Entorno y repositorio
+
+- Repositorio privado `hansecuador6-code/PROYECTO-DE-GRADO` sincronizado.
+- Se movió la sesión a `C:\Users\Hans\Desktop\PROYECTO-DE-GRADO` (ruta sin espacios).
+- Node `v24.22.1`, npm `11.19.1`, Python `3.12.10`, git en `C:\Program Files\Git\cmd`.
+- `npm install` completado: 320 paquetes. Electron 38 presente en
+  `node_modules/electron/dist/electron.exe`.
+- Playwright y Chromium instalados para pruebas E2E.
+
+**Nota:** los scripts de instalación de npm se ejecutan en `cmd.exe`, donde `node`
+no estaba en el PATH. Se resolvió anteponiendo `C:\Program Files\nodejs` al PATH
+de la sesión y ejecutando manualmente `node node_modules/electron/install.js`.
+
+### 2. Conexión con Supabase
+
+- URL del proyecto: `https://gmphfzgmdmkoslalkpwp.supabase.co`.
+- Clave usada en el cliente: *publishable key* (`sb_publishable_...`), guardada en
+  `js/config.js`. No hay `service_role` en el repositorio.
+- Verificado: `GET /auth/v1/settings` responde `200`.
+- **Bloqueo:** la publishable key no tiene permisos DDL ni de escritura directa
+  (`403 Resource not accessible by integration`). No hay contraseña de base de
+  datos, `service_role` ni token de Supabase en el entorno. Por eso el esquema no
+  se ha aplicado desde aquí; queda el script listo para pegar en el SQL Editor.
+
+### 3. Base de datos (escrita, no aplicada)
+
+Migraciones en `supabase/migrations/`:
+
+| Archivo | Contenido |
+| --- | --- |
+| `001_esquema.sql` | 19 tablas, restricciones, índices, secuencias, configuración inicial |
+| `002_funciones.sql` | `confirmar_venta`, `confirmar_compra`, `abrir_caja`, `registrar_movimiento_caja`, `cerrar_caja`, `registrar_gasto`, `anular_venta`, `anular_compra`, `resumen_dashboard`, auditoría, trigger de perfiles |
+| `003_rls.sql` | Row Level Security por rol en todas las tablas |
+| `004_vistas.sql` | `v_stock_bajo`, `v_ventas_detalle`, `v_productos_mas_vendidos`, `v_caja_resumen`, `v_compras_detalle` |
+| `005_storage.sql` | buckets `documentos` (privado) y `logos` (público) con políticas |
+| `006_ajustes.sql` | `ajustar_inventario` (solo administrador, con movimiento auditado) |
+
+- Dinero en `NUMERIC(12,2)`; cantidades en `NUMERIC(12,3)`. Sin `FLOAT`.
+- `confirmar_venta` bloquea filas con `FOR UPDATE` antes de validar stock, de modo
+  que dos ventas simultáneas no pueden sobrevender.
+- `supabase/seed_demo.sql` marca todo con `es_demo = true`.
+- `supabase/limpiar_demo.sql` elimina lo demo sin romper historiales (desactiva lo
+  que ya tiene ventas o compras).
+- `scripts/generar-sql.mjs` concatena las migraciones en
+  `supabase/aplicar-todo.sql` (generado, 6 migraciones).
+
+### 4. Interfaz
+
+- `css/styles.css`: sistema de diseño completo con la paleta solicitada
+  (`#16324F`, `#2563EB`, `#16A34A`, `#F3F4F6`, `#FFFFFF`, `#1F2937`), sidebar,
+  topbar, tarjetas, tablas, POS, login dividido, responsive y estilos de impresión.
+- `assets/logo.svg` + iconos generados (`assets/icon.png`, `assets/icon.ico`) con
+  `scripts/generar-icono.mjs`, sin dependencias externas.
+- Núcleo JS:
+  - `js/core/formato.js`: moneda USD, fechas `DD/MM/YYYY`, 24 h, zona Guayaquil,
+    escape HTML, cédula/RUC ecuatorianos.
+  - `js/core/carrito.js`: lógica pura del carrito, validación de stock, impuesto y
+    descuento. Exporta para Node (pruebas).
+  - `js/core/ui.js`: toasts, modales, confirmaciones, paginación, exportación
+    PDF/Excel, estados vacíos.
+  - `js/core/auth.js`: sesión, perfil, roles, recuperación y cambio de contraseña.
+- `js/app.js`: router por hash, guardas por rol, shell, realtime y login.
+- Páginas implementadas:
+  `dashboard`, `ventas` (POS + historial), `caja`, `inventario`, `productos`,
+  `categorias`, `proveedores`, `clientes`, `compras`, `gastos`, `reportes`,
+  `usuarios`, `configuracion`, `auditoria`, `facturacion`.
+- Se eliminaron `onclick` inline para cumplir la CSP.
+- Login: "Recordar mi correo" guarda solo el correo en `localStorage`.
+
+### 5. Escritorio
+
+- `main.js` endurecido: `sandbox: true`, `contextIsolation`, sin integración de
+  Node, instancia única, bloqueo de navegación externa y de `webview`, permisos
+  restringidos, tamaño de ventana persistido.
+- `package.json`: scripts `start`, `serve`, `icono`, `sql`, `test`, `test:e2e`,
+  `dist`, `dist:portable`; configuración NSIS con icono, accesos directos y
+  directorio de instalación seleccionable.
+- Pendiente: ejecutar `npm run dist` y verificar el `.exe` (ver `TASKS.md`).
+
+### 6. Pruebas
+
+- `tests/carrito.test.js` (10 pruebas) y `tests/formato.test.js` (9 pruebas):
+  lógica pura.
+- `tests/estructura.test.js` (6 pruebas): scripts referenciados existen, CSP,
+  ausencia de `service_role`, migraciones y RPC presentes, bloqueo de stock,
+  facturación sin simulación.
+- Resultado real: **25/25 pruebas unitarias en verde** (`npm test`).
+- `tests/e2e/arranque.spec.js`: arranque, validación de login, ver contraseña y
+  vista móvil. Configurado en `playwright.config.js` con Chromium y Pixel 7.
+- Resultado real: **8/8 pruebas E2E en verde** (Chromium y Pixel 7, 54 s).
+
+### 7. Documentación
+
+- `README.md`, `PROGRESS.md`, `TASKS.md`, `DECISIONS.md`, `.progress`.
+- `docs/arquitectura.md`, `base-de-datos.md`, `instalacion.md`,
+  `manual-administrador.md`, `manual-encargado.md`, `seguridad.md`, `pruebas.md`,
+  `publicacion.md`, `aplicacion-escritorio.md`, `casos-de-uso.md`.
+- Diagramas en Mermaid (arquitectura, ER, flujos) dentro de los documentos.
+
+---
+
+## Pendiente inmediato
+
+1. **Aplicar el esquema en Supabase** (requiere acceso al panel o credenciales DDL):
+
+   ```
+   SQL Editor → pegar supabase/aplicar-todo.sql → Run
+   ```
+
+2. Crear el primer usuario en Authentication y asignarle `rol_id = 1`.
+3. Desplegar la Edge Function `admin-usuarios` para crear cuentas desde la interfaz.
+4. Compilar el instalador (`npm run dist`) y probar la app en un equipo limpio.
+5. Ejecutar las pruebas E2E y registrar el resultado.
+6. Publicar: GitHub Pages requiere GitHub Pro en repositorio privado; alternativa
+   documentada en `docs/publicacion.md`.
+7. Cargar el `.exe` en GitHub Releases.
+8. Facturación SRI: integrar certificado, firma y servicio de autorización cuando
+   el establecimiento lo disponga.
+
+## Bloqueos conocidos
+
+- Sin `service_role`, contraseña de base de datos ni token de Supabase no es
+  posible aplicar migraciones ni crear usuarios desde este entorno.
+- GitHub Pages en repositorio privado exige plan Pro; si no se dispone de él, el
+  repositorio debe hacerse público o usar otro hosting estático.
+- La autorización del SRI no puede simularse: depende de un certificado digital y
+  de la firma electrónica del contribuyente.
