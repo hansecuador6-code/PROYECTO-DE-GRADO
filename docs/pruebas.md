@@ -11,7 +11,8 @@ registran resultados inventados: si una prueba no se ejecutó, figura como pendi
 | --- | --- | --- |
 | Unitarias / estructura | `node:test` (nativo) | `npm test` |
 | Extremo a extremo | Playwright | `npm run test:e2e` |
-| SQL | Manual en Supabase | ver sección 5 |
+| SQL | Manual en Supabase | ver sección 7 |
+| Aplicación real | Playwright contra Supabase | `npm run e2e:live` / `npm run e2e:venta` |
 
 Sin Jest, sin Mocha: el runner nativo de Node evita dependencias y arranca en
 segundos.
@@ -54,7 +55,7 @@ Verifican que el proyecto esté coherente y seguro:
 1. `index.html` referencia scripts existentes y carga las 15 páginas.
 2. CSP sin `eval` y con Supabase permitido.
 3. El cliente no contiene `service_role` ni JWT de servicio.
-4. Existen las migraciones 001–006 y el script consolidado con las RPC.
+4. Existen las migraciones 001–007 y el script consolidado con las RPC.
 5. Las funciones transaccionales usan `for update`, validan stock y no usan
    `float`/`double precision`.
 6. La facturación no simula autorización del SRI.
@@ -112,7 +113,73 @@ otro proceso.
 
 ---
 
-## 4. Validación con PostgreSQL local
+## 4. Pruebas reales contra Supabase (navegador)
+
+Estas pruebas usan la aplicación tal como la ve el usuario, pero contra el proyecto
+Supabase real: no hay mocks ni datos simulados. Las credenciales se pasan por
+variables de entorno y **no** se guardan en el repositorio.
+
+```powershell
+$env:E2E_EMAIL = "correo@ejemplo.com"
+$env:E2E_PASSWORD = "contraseña"
+npm run e2e:live        # login, menú por rol, dashboard, productos, recarga
+npm run e2e:venta       # venta completa, stock y anulación
+```
+
+### 4.1 Login y menú por rol (`scripts/e2e-live.mjs`)
+
+Resultado real del 2026-12-07:
+
+| Perfil | Entradas de menú | Detalle |
+| --- | --- | --- |
+| Administrador | 15 | Todos los módulos |
+| Encargado (`puede_compras = false`) | 6 | Dashboard, Ventas, Caja, Inventario, Clientes, Productos |
+| Encargado (`puede_compras = true`) | 7 | Los anteriores + Compras |
+
+También se comprobó: sesión persistente al recargar, dashboard con datos y
+7 productos visibles en la tabla.
+
+> **Fallo encontrado y corregido:** el guard del menú trataba cualquier elemento
+> con `roles: ["admin", "encargado"]` como exclusivo de administrador, porque
+> comprobaba `roles.includes("admin")` antes que `"encargado"`. El encargado veía
+> el menú vacío. Se corrigió en `js/app.js` y se volvió a probar con ambos roles.
+
+### 4.2 Venta completa (`scripts/e2e-venta.mjs`)
+
+Resultado real:
+
+```
+Producto: Agua sin gas 500 ml (DEMO-001) · stock 40
+Carrito: Cobrar $0,60
+Venta en la base: V-000001 · total 0,60 · estado confirmada
+Stock después de la venta: 39
+Detalle: 1 unidad a $0,60
+Estado tras anular: anulada · stock: 40
+```
+
+La venta se hizo desde la interfaz (catálogo → carrito → confirmar), se verificó
+por API que el stock bajó exactamente una unidad y que el detalle quedó bien
+registrado; después se anuló y el stock volvió a 40. La venta anulada permanece en
+la base porque un disparador impide borrar registros confirmados (trazabilidad).
+
+### 4.3 RLS con usuarios reales
+
+Con el JWT del encargado, contra el proyecto real:
+
+| Operación | Resultado |
+| --- | --- |
+| Leer `productos` y `categorias` | 200, datos visibles |
+| Leer `gastos` ajenos | 200 con `[]` (no ve filas) |
+| Insertar `gastos` | 403 RLS |
+| Leer `auditoria` | 200 con `[]` |
+| Insertar `auditoria` | 403 RLS |
+| Modificar `configuracion_sistema` | 200 con `[]`, valor sin cambios |
+| Ascenderse a administrador (`rol_id = 1`) | 200 con `[]`, rol sin cambios |
+| Insertar producto | 403 RLS |
+
+---
+
+## 5. Validación con PostgreSQL local
 
 Además del parser de sintaxis, las migraciones se ejecutaron completas en un
 PostgreSQL 16 temporal con un esquema `auth` y `storage` simulado (paquete
@@ -148,7 +215,7 @@ la función transaccional descuenta stock y bloquea la sobreventa.
 
 ---
 
-## 5. Pruebas manuales de interfaz
+## 6. Pruebas manuales de interfaz
 
 Checklist para una revisión antes de entregar. Marca solo lo que hayas visto.
 
@@ -213,12 +280,12 @@ Checklist para una revisión antes de entregar. Marca solo lo que hayas visto.
 
 ---
 
-## 6. Pruebas de base de datos
+## 7. Pruebas de base de datos
 
 Ejecutar en el SQL Editor **después** de aplicar el esquema, en un proyecto de
 pruebas (no en producción con datos reales).
 
-### 6.0 Resultado real en el proyecto Supabase
+### 7.0 Resultado real en el proyecto Supabase
 
 Ejecutado el 2026-12-07 con el esquema aplicado por la API de administración:
 
@@ -235,12 +302,13 @@ Ejecutado el 2026-12-07 con el esquema aplicado por la API de administración:
 | `rpc/resumen_dashboard` | HTTP 200 con métricas |
 | `POST` y `DELETE` de producto (admin) | 201 / 204 |
 | `GET` con la publishable key sin sesión | 401 (RLS) |
+| Edge Function `admin-usuarios` | `ACTIVE`; creó una cuenta de encargado y el login funcionó |
 
 Fallo encontrado y corregido en esta prueba: las tablas no tenían `GRANT` para el
 rol `authenticated`, así que RLS nunca llegaba a evaluarse y PostgREST devolvía
 `42501 permission denied`. Se agregó `007_permisos.sql` y se volvió a verificar.
 
-### 6.1 Estructura
+### 7.1 Estructura
 
 ```sql
 select table_name from information_schema.tables
@@ -251,7 +319,7 @@ select count(*) from pg_policies where schemaname = 'public';
 -- Debe ser > 0
 ```
 
-### 6.2 Venta descuenta stock
+### 7.2 Venta descuenta stock
 
 ```sql
 select stock from public.productos where codigo = 'BEB-001';
@@ -268,7 +336,7 @@ select stock from public.productos where codigo = 'BEB-001';
 > literal `1` es `integer` y PostgreSQL no lo convierte solo a `smallint` al elegir
 > la función. PostgREST sí hace la conversión, por eso el cliente no necesita casts.
 
-### 6.3 No se puede sobrevender
+### 7.3 No se puede sobrevender
 
 En dos sesiones simultáneas, vender más que el stock:
 
@@ -280,7 +348,7 @@ select public.confirmar_venta(
 -- ERROR: Stock insuficiente para ...
 ```
 
-### 6.4 RLS
+### 7.4 RLS
 
 Con un JWT de encargado (desde el cliente):
 
@@ -291,7 +359,7 @@ select * from public.ventas;
 select * from public.gastos;
 ```
 
-### 6.5 Caja
+### 7.5 Caja
 
 ```sql
 select public.abrir_caja(20, 'prueba');
@@ -299,7 +367,7 @@ select public.abrir_caja(20, 'prueba');
 -- ERROR: ya existe una caja abierta para este usuario
 ```
 
-### 6.6 Dinero sin float
+### 7.6 Dinero sin float
 
 ```sql
 select data_type, numeric_precision, numeric_scale
@@ -311,24 +379,24 @@ select data_type, numeric_precision, numeric_scale
 
 ---
 
-## 7. Pruebas pendientes (requieren entorno real)
+## 8. Pruebas pendientes (requieren entorno real)
 
 Ya ejecutado contra Supabase: aplicación del esquema, login real, lectura y
 escritura con RLS, RPC del dashboard y bloqueo anónimo.
 
 Pendiente:
 
-- [ ] E2E autenticado en navegador (venta completa por la interfaz).
+- [x] E2E autenticado en navegador (venta completa por la interfaz).
+- [x] Edge Function `admin-usuarios` desplegada: creó una cuenta y el login funcionó.
 - [ ] Concurrencia: dos navegadores vendiendo el último producto.
 - [ ] Restauración de un respaldo `pg_dump`.
-- [ ] Edge Function `admin-usuarios` desplegada: crear usuario y enlace.
 - [ ] Instalador en equipo limpio (instalar, usar, desinstalar).
 
 No se marcan como exitosas hasta ejecutarlas.
 
 ---
 
-## 8. Interpretar un fallo
+## 9. Interpretar un fallo
 
 | Mensaje | Dónde mirar |
 | --- | --- |

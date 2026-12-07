@@ -52,9 +52,11 @@
     puede(ruta) {
       const item = NAV.flatMap((g) => g.items).find((i) => i.ruta === ruta);
       if (!item) return false;
+      // roles es una lista de "cualquiera de estos": no basta con buscar "admin".
+      if (Auth.esAdmin()) return true;
+      if (item.roles.includes("encargado")) return true;
       if (item.roles.includes("compras")) return Auth.puedeCompras();
-      if (item.roles.includes("admin")) return Auth.esAdmin();
-      return true;
+      return false;
     },
 
     navegar(ruta, silencioso) {

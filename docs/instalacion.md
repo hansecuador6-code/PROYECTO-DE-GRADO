@@ -214,6 +214,19 @@ supabase functions deploy admin-usuarios
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` ya existen en el
 entorno de funciones. No hace falta configurarlas a mano.
 
+> En este proyecto la función ya está desplegada y probada. Si no tienes la CLI,
+> puedes desplegarla con la API de administración y un Personal Access Token:
+>
+> ```bash
+> curl -X POST "https://api.supabase.com/v1/projects/TU-REF/functions/deploy?slug=admin-usuarios" \
+>   -H "Authorization: Bearer sbp_TU_TOKEN" \
+>   -F "file=@supabase/functions/admin-usuarios/index.ts;type=application/typescript" \
+>   -F "metadata={\"entrypoint_path\":\"index.ts\",\"name\":\"admin-usuarios\",\"verify_jwt\":true};type=application/json"
+> ```
+>
+> El token se usa solo para el despliegue y conviene revocarlo al terminar. Nunca
+> debe llegar al cliente ni al repositorio.
+
 Si no la despliegas, la pantalla de Usuarios usa el correo de recuperación como
 alternativa y muestra el aviso correspondiente.
 

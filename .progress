@@ -7,7 +7,7 @@ actualizado: 2026-12-07
 fase: frontend operativo + endurecimiento Electron
 
 [2026-12-07] OK  · Repositorio y Supabase conectados (URL + publishable key en js/config.js)
-[2026-12-07] OK  · SQL 001..006 escritos (esquema, funciones, RLS, vistas, storage, ajustes)
+[2026-12-07] OK  · SQL 001..007 escritos (esquema, funciones, RLS, vistas, storage, ajustes, permisos)
 [2026-12-07] OK  · seed_demo.sql con datos marcados es_demo
 [2026-12-07] OK  · Sistema de diseño css/styles.css + assets/logo.svg
 [2026-12-07] OK  · Núcleo JS: formato, carrito, ui, auth
@@ -35,8 +35,13 @@ fase: frontend operativo + endurecimiento Electron
 [2026-12-07] OK  · Datos demo cargados: 7 productos, 3 categorías, 1 proveedor
 [2026-12-07] OK  · Login real, REST, RPC y escritura con RLS verificados
 [2026-12-07] FIX · 007_permisos.sql corrige 42501 (faltaban GRANT a authenticated)
-[2026-12-07] PEND · Desplegar Edge Function admin-usuarios
-[2026-12-07] PEND · Probar flujo completo en navegador y equipo limpio
-[2026-12-07] PEND · Aplicar esquema en Supabase (requiere SQL Editor o credenciales DDL)
-[2026-12-07] INFO · Bloqueo: no hay service_role ni contraseña de base de datos en el entorno
+[2026-12-07] FIX · 007_permisos.sql incluye service_role (la Edge Function fallaba)
+[2026-12-07] OK  · Edge Function admin-usuarios desplegada y probada (ACTIVE)
+[2026-12-07] OK  · Cuenta de encargado creada desde la función y login correcto
+[2026-12-07] OK  · Menú por rol verificado: admin 15, encargado 6, con compras 7
+[2026-12-07] FIX · Guard de menú ocultaba todo al encargado (js/app.js)
+[2026-12-07] OK  · Venta real por interfaz: V-000001, stock 40 -> 39
+[2026-12-07] OK  · Anulación real: stock restaurado a 40
+[2026-12-07] OK  · RLS con encargado: sin gastos, auditoría ni cambios de rol/config
+[2026-12-07] PEND · Concurrencia, respaldo/restauración e instalador en equipo limpio
 [2026-12-07] INFO · SRI: módulo preparado; autorización real depende de certificado y firma externos

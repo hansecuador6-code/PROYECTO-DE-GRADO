@@ -32,7 +32,8 @@ Leyenda: `[x]` hecho y verificado · `[~]` escrito pero no verificado en entorno
 - [x] Primer usuario administrador creado y con `rol_id = 1`.
 - [x] Datos demo cargados (7 productos, 3 categorías, 1 proveedor).
 - [x] Login real y operaciones REST/RPC verificadas.
-- [ ] Desplegar la Edge Function `admin-usuarios`.
+- [x] Edge Function `admin-usuarios` desplegada (`ACTIVE`) y probada creando un encargado.
+- [x] `007_permisos.sql` amplía los GRANT a `service_role` (la función fallaba).
 
 ## 3. Frontend
 
@@ -80,7 +81,10 @@ Leyenda: `[x]` hecho y verificado · `[~]` escrito pero no verificado en entorno
 - [x] 6 pruebas de estructura, seguridad y SQL.
 - [x] 25/25 unitarias en verde.
 - [x] 8/8 E2E en verde (Chromium + Pixel 7).
-- [ ] Pruebas E2E con Supabase real (requieren esquema aplicado y usuarios).
+- [x] Pruebas E2E con Supabase real: login, menú por rol, dashboard y productos.
+- [x] Venta completa por la interfaz con descuento de stock y anulación.
+- [x] RLS con encargado: sin gastos, auditoría, configuración ni cambio de rol.
+- [x] Guard de menú corregido para roles compartidos.
 - [ ] Prueba de concurrencia de ventas (dos sesiones simultáneas).
 - [ ] Prueba de restauración de respaldo.
 

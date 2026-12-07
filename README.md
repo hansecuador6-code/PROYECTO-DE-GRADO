@@ -21,7 +21,9 @@ usan el mismo backend en Supabase (PostgreSQL + Auth + Storage + RLS).
 | Esquema, RLS, RPC y vistas SQL | Escritos y listos para aplicar |
 | Script consolidado `supabase/aplicar-todo.sql` | Generado |
 | Pruebas unitarias (`node:test`) | 25/25 en verde |
-| Pruebas E2E (Playwright) | Configuradas; requieren navegador instalado |
+| Pruebas E2E (Playwright) | 8/8 en verde (Chromium + Pixel 7) |
+| Pruebas contra Supabase real | Login, menú por rol, venta y RLS verificados |
+| Edge Function `admin-usuarios` | Desplegada y probada |
 | Instalador `.exe` | Compilado y publicado en [Releases v1.0.0](https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.0) |
 | Aplicación del esquema en el proyecto Supabase | **Aplicado y verificado** (19 tablas, 17 funciones, 5 vistas, RLS 19/19) |
 | Facturación electrónica SRI | Módulo preparado; autorización real pendiente de certificado |
@@ -119,6 +121,22 @@ npm start       # aplicación de escritorio (Electron)
 ```bash
 npm run icono   # genera assets/icon.ico
 npm run dist    # instalador NSIS en dist/
+```
+
+### 6. Pruebas
+
+```bash
+npm test        # 25 pruebas unitarias
+npm run test:e2e   # 8 pruebas Playwright (Chromium + móvil)
+```
+
+Las pruebas contra el Supabase real necesitan credenciales en el entorno:
+
+```powershell
+$env:E2E_EMAIL = "tu-correo@ejemplo.com"
+$env:E2E_PASSWORD = "tu-contraseña"
+npm run e2e:live    # login, menú por rol, dashboard y productos
+npm run e2e:venta   # venta completa, stock y anulación
 ```
 
 ---

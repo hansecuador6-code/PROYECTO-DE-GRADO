@@ -188,6 +188,28 @@ operaciones funcionan.
 El token de administración se usó solo en memoria, no se guardó en el repositorio
 ni en archivos del proyecto.
 
+### 13. Edge Function y pruebas reales en navegador
+
+- Se desplegó `admin-usuarios` por la API de administración: estado `ACTIVE`.
+- La función creó una cuenta de encargado y el login funcionó; el perfil se creó
+  solo por el disparador de `auth.users`.
+- Segundo fallo real corregido: `service_role` tampoco tenía `GRANT` de tabla y la
+  función devolvía `permission denied for table perfiles`. Se amplió
+  `007_permisos.sql` a `service_role` y se volvió a aplicar.
+- Pruebas nuevas contra el Supabase real (`npm run e2e:live` y `npm run e2e:venta`):
+  - Administrador: 15 entradas de menú.
+  - Encargado: 6 entradas; con `puede_compras = true`, 7 (incluye Compras).
+  - Venta completa por la interfaz: `V-000001`, $0,60, stock 40 → 39.
+  - Anulación: stock de vuelta a 40; la venta queda `anulada`.
+  - RLS: el encargado no ve gastos ni auditoría ajenos, no puede escribir en
+    `gastos`/`auditoria`, no puede cambiar la configuración ni ascenderse a
+    administrador; todo intento devuelve 0 filas o 403.
+- **Tercer fallo corregido:** el guard del menú evaluaba `roles.includes("admin")`
+  antes que `"encargado"`, así que los módulos compartidos se ocultaban al
+  encargado y su menú quedaba vacío. Se corrigió `js/app.js` y se verificó con
+  ambos roles.
+- Capturas reales en `docs/capturas/`.
+
 ---
 
 ## Pendiente inmediato

@@ -1306,10 +1306,10 @@ grant execute on function public.ajustar_inventario(uuid,text,numeric,text) to a
 -- responde 42501 (permission denied) aunque el login sea correcto.
 -- ============================================================
 
-grant usage on schema public to anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
 
-grant select, insert, update, delete on all tables in schema public to authenticated;
-grant usage, select on all sequences in schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
 
 -- El rol anónimo no necesita acceso directo a las tablas del negocio.
 -- La publishable key solo sirve para autenticarse.
@@ -1318,10 +1318,9 @@ revoke all on all sequences in schema public from anon;
 
 -- Objetos que se creen en migraciones futuras heredan los mismos permisos.
 alter default privileges in schema public
-  grant select, insert, update, delete on tables to authenticated;
+  grant select, insert, update, delete on tables to authenticated, service_role;
 alter default privileges in schema public
-  grant usage, select on sequences to authenticated;
+  grant usage, select on sequences to authenticated, service_role;
 
 -- Las funciones de negocio ya tienen GRANT explícito en 002 y 006.
--- Solo se asegura que authenticated pueda ejecutar las auxiliares.
-grant execute on all functions in schema public to authenticated;
+grant execute on all functions in schema public to authenticated, service_role;
