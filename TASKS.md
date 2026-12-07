@@ -70,6 +70,7 @@ Leyenda: `[x]` hecho y verificado · `[~]` escrito pero no verificado en entorno
 - [x] Configuración NSIS en `package.json`.
 - [x] Compilar `npm run dist`: `dist/Bar Escolar Setup 1.0.1.exe` (102 741 585 bytes).
 - [x] Prueba de arranque del ejecutable empaquetado (ventana "Bar Escolar · Sistema de Gestión").
+- [x] Instalador 1.0.1 arranca y contiene la corrección del menú.
 - [x] `npm run checksum` → `dist/SHA256SUMS.txt`.
 - [ ] Probar instalación y desinstalación en un equipo limpio.
 - [ ] Firmar el ejecutable (opcional, requiere certificado de código).

@@ -45,5 +45,7 @@ fase: frontend operativo + endurecimiento Electron
 [2026-12-07] OK  · RLS con encargado: sin gastos, auditoría ni cambios de rol/config
 [2026-12-07] OK  · Registro público cerrado (signup responde 422 signup_disabled)
 [2026-12-07] OK  · Instalador 1.0.1 compilado con la corrección del menú
+[2026-12-07] OK  · Release v1.0.1 publicada; digest verificado por GitHub
+[2026-12-07] OK  · Arranque del .exe 1.0.1 comprobado (ventana y proceso)
 [2026-12-07] PEND · Concurrencia, respaldo/restauración e instalador en equipo limpio
 [2026-12-07] INFO · SRI: módulo preparado; autorización real depende de certificado y firma externos
