@@ -8,6 +8,6 @@
 // - NUNCA pongas aquí la "service_role key": esa salta RLS y da acceso total.
 
 window.SUPABASE_CONFIG = {
-  url: "https://TU-PROYECTO.supabase.co",
-  anonKey: "TU_ANON_KEY",
+  url: "https://gmphfzgmdmkoslalkpwp.supabase.co",
+  anonKey: "sb_publishable_P8msb1WFpFab7qA9kBF0ow_PqnBBRsU",
 };
