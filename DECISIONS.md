@@ -272,3 +272,21 @@ legible. Se documentó en `docs/diseno.md`.
 fijos en JavaScript y hay que actualizarlos a mano. Los elementos culturales deben
 ser validados por personas de la comunidad antes de presentarlos como oficiales. El portable no se autoactualiza y el instalador no
 está firmado, así que SmartScreen puede advertir.
+
+---
+
+## D-20 · Motivos culturales solo con fuente y procedencia
+
+**Contexto:** se pidió investigar logos y símbolos afros para la aplicación.
+
+**Decisión:** usar únicamente instrumentos, paisajes y artesanías de Esmeraldas que
+una fuente documenta (UNESCO, Ministerio de Cultura de Ecuador, Relatos
+Esmeraldeños). No usar símbolos adinkra, kente ni la bandera panafricana: son de
+otras regiones de África o de movimientos políticos, y atribuirlos a Esmeraldas
+sería una falsa identificación. Las imágenes de referencia son de Wikimedia Commons
+con licencia abierta; se revisaron visualmente y se registraron sus créditos.
+
+**Consecuencias:** la licencia CC BY-SA de las fotos no es compatible de forma
+automática con el código marcado como UNLICENSED; queda pendiente de revisión con
+el tutor. Los textos culturales deben validarlos personas de la comunidad.
+

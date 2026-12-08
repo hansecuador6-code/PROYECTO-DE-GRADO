@@ -2,7 +2,7 @@
    Bar Escolar · Sistema de diseño
    Identidad afroesmeraldeña: verde selva, amarillo marimba,
    rojo tierra, azul profundo, crema natural y negro madera.
-   Los nombres antiguos (--navy, --azul, --verde…) se conservan
+   Los nombres antiguos (--navy, --azul, --verdeâ€¦) se conservan
    como alias para que ningún módulo deje de ver sus colores.
    ============================================================ */
 
@@ -149,7 +149,10 @@ code {
 }
 .login-panel {
   position: relative; overflow: hidden;
-  background: var(--selva);
+  background:
+    linear-gradient(180deg, rgba(15, 42, 35, .72) 0%, rgba(15, 42, 35, .9) 100%),
+    url("../assets/referencias/marimba-esmeraldas.jpg") center / cover no-repeat,
+    var(--selva);
   color: #fff;
   padding: clamp(2rem, 5vw, 4rem);
   display: flex; flex-direction: column;
@@ -160,12 +163,37 @@ code {
   background: url("../assets/cultura/tejido-rombos.svg") repeat;
   opacity: .55;
 }
-.login-panel::after {
-  content: ""; position: absolute; z-index: -1;
-  right: -40px; bottom: -10px; width: min(520px, 75%); aspect-ratio: 320 / 150;
-  background: url("../assets/cultura/marimba.svg") no-repeat right bottom / contain;
-  opacity: .22;
+.login-cultura {
+  display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; margin: 1.6rem 0 0;
+  font-size: .8rem; color: rgba(255,255,255,.8); font-weight: 600;
 }
+.login-cultura span { display: inline-flex; align-items: center; gap: .45rem; }
+.icono-cultural {
+  display: inline-block; width: 22px; height: 22px; flex: 0 0 22px;
+  background-color: var(--marimba-300);
+  -webkit-mask: var(--icono) center / contain no-repeat;
+          mask: var(--icono) center / contain no-repeat;
+}
+.icono-bombo { --icono: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-drum%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22m2%202%208%208%22%20%2F%3E%3Cpath%20d%3D%22m22%202-8%208%22%20%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%229%22%20rx%3D%2210%22%20ry%3D%225%22%20%2F%3E%3Cpath%20d%3D%22M7%2013.4v7.9%22%20%2F%3E%3Cpath%20d%3D%22M12%2014v8%22%20%2F%3E%3Cpath%20d%3D%22M17%2013.4v7.9%22%20%2F%3E%3Cpath%20d%3D%22M2%209v8a10%205%200%200%200%2020%200V9%22%20%2F%3E%3C%2Fsvg%3E"); }
+.icono-olas { --icono: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-waves%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M2%2012q2.5%202%205%200t5%200%205%200%205%200%22%20%2F%3E%3Cpath%20d%3D%22M2%2019q2.5%202%205%200t5%200%205%200%205%200%22%20%2F%3E%3Cpath%20d%3D%22M2%205q2.5%202%205%200t5%200%205%200%205%200%22%20%2F%3E%3C%2Fsvg%3E"); }
+.icono-palmera { --icono: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-palmtree%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M13%208c0-2.76-2.46-5-5.5-5S2%205.24%202%208h2l1-1%201%201h4%22%20%2F%3E%3Cpath%20d%3D%22M13%207.14A5.82%205.82%200%200%201%2016.5%206c3.04%200%205.5%202.24%205.5%205h-3l-1-1-1%201h-3%22%20%2F%3E%3Cpath%20d%3D%22M5.89%209.71c-2.15%202.15-2.3%205.47-.35%207.43l4.24-4.25.7-.7.71-.71%202.12-2.12c-1.95-1.96-5.27-1.8-7.42.35%22%20%2F%3E%3Cpath%20d%3D%22M11%2015.5c.5%202.5-.17%204.5-1%206.5h4c2-5.5-.5-12-1-14%22%20%2F%3E%3C%2Fsvg%3E"); }
+.icono-selva { --icono: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-trees%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M10%2010v.2A3%203%200%200%201%208.9%2016H5a3%203%200%200%201-1-5.8V10a3%203%200%200%201%206%200%22%20%2F%3E%3Cpath%20d%3D%22M7%2016v6%22%20%2F%3E%3Cpath%20d%3D%22M13%2019v3%22%20%2F%3E%3Cpath%20d%3D%22M12%2019h8.3a1%201%200%200%200%20.7-1.7L18%2014h.3a1%201%200%200%200%20.7-1.7L16%209h.2a1%201%200%200%200%20.8-1.7L13%203l-1.4%201.5%22%20%2F%3E%3C%2Fsvg%3E"); }
+
+.login-credito { margin: .5rem 0 0; font-size: .72rem; color: rgba(255,255,255,.55); }
+
+.cultura-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.cultura-card {
+  border: 1px solid var(--borde); border-radius: var(--radio-sm);
+  background: var(--superficie); overflow: hidden; display: flex; flex-direction: column;
+}
+.cultura-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--crema-claro); }
+.cultura-texto { padding: .85rem 1rem 1rem; }
+.cultura-texto h3 { font-family: var(--fuente-titulo); font-size: 1.02rem; font-weight: 600; margin: 0 0 .3rem; }
+.cultura-texto p { font-size: .86rem; color: var(--madera-sec); margin: 0; line-height: 1.5; }
+.cultura-creditos { font-size: .75rem; color: var(--madera-sec); margin: 0; text-align: left; width: 100%; line-height: 1.5; }
+.cultura-creditos code { overflow-wrap: anywhere; white-space: normal; }
+@media (max-width: 575.98px) { .cultura-grid { grid-template-columns: 1fr; } }
+.login-credito a { color: rgba(255,255,255,.8); text-decoration: underline; }
 .login-brand { display: flex; align-items: center; gap: .9rem; margin-bottom: auto; }
 .login-brand img { border-radius: 14px; }
 .login-brand-name {

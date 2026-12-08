@@ -179,6 +179,47 @@
     },
   };
 
+  function abrirIdentidad() {
+    UI.modal({
+      titulo: "Identidad afroesmeraldeña",
+      tamano: "modal-lg",
+      contenido: `
+        <p class="mb-3">La marimba esmeraldeña fue declarada Patrimonio Cultural Inmaterial de la Humanidad por la UNESCO el 2 de diciembre de 2015, junto con las músicas de marimba del Pacífico Sur colombiano.</p>
+        <div class="cultura-grid">
+          <article class="cultura-card">
+            <img src="assets/referencias/marimba-esmeraldas.jpg" alt="Instrumento de marimba de Esmeraldas" loading="lazy" />
+            <div class="cultura-texto">
+              <h3>Marimba</h3>
+              <p>Teclas de chonta o pambil y resonadores de caña guadua. La afinación depende del tamaño de cada pieza y de la experiencia del constructor.</p>
+            </div>
+          </article>
+          <article class="cultura-card">
+            <img src="assets/referencias/bombo-esmeraldas.jpg" alt="Tambor tradicional afroesmeraldeño" loading="lazy" />
+            <div class="cultura-texto">
+              <h3>Bombo</h3>
+              <p>Tambor cilíndrico con parches tensados. Tiene dos funciones: el macho, que marca la base rítmica, y la hembra, que desarrolla variaciones.</p>
+            </div>
+          </article>
+          <article class="cultura-card">
+            <img src="assets/referencias/instrumentos-esmeraldas.jpg" alt="Piezas tradicionales exhibidas en un museo" loading="lazy" />
+            <div class="cultura-texto">
+              <h3>Cununo y guasá</h3>
+              <p>El cununo es un tambor de madera que se afina con cuñas. El guasá es una caña de guadua con semillas que suena al sacudirla. La fotografía muestra piezas exhibidas en el Museo del Banco Central de Cuenca.</p>
+            </div>
+          </article>
+          <article class="cultura-card">
+            <img src="assets/referencias/tejido-esmeraldas.jpg" alt="Cestería afroesmeraldeña" loading="lazy" />
+            <div class="cultura-texto">
+              <h3>Cestería y tejido</h3>
+              <p>La cestería forma parte de la memoria artesanal de la provincia y de sus formas de trabajo con materiales de la selva.</p>
+            </div>
+          </article>
+        </div>`,
+      footer: `
+        <p class="cultura-creditos">Fotos: Jen (CC BY-SA 3.0), Wikimedia Commons. Íconos: Lucide (ISC). Fuentes y créditos completos en <code>docs/cultura-afroesmeraldena.md</code>.</p>`,
+    });
+  }
+
   function esqueleto() {
     return `
       <div class="row g-3">
@@ -339,6 +380,8 @@
       mostrarLogin();
       UI.toast("Sesión cerrada", "info");
     });
+
+    document.getElementById("btn-identidad").addEventListener("click", () => abrirIdentidad());
 
     document.getElementById("btn-perfil-clave").addEventListener("click", () => {
       UI.modal({

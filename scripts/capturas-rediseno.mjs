@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SALIDA = join(RAIZ, "docs", "capturas", "rediseno");
+const SALIDA = join(RAIZ, "docs", "capturas", process.env.CAPTURAS_CARPETA || "rediseno");
 const EMAIL = process.env.E2E_EMAIL;
 const PASSWORD = process.env.E2E_PASSWORD;
 if (!EMAIL || !PASSWORD) {
@@ -21,7 +21,9 @@ mkdirSync(SALIDA, { recursive: true });
 const indice = `file:///${join(RAIZ, "index.html").replace(/\\/g, "/")}`;
 const ESCRITORIO = { width: 1440, height: 900 };
 const MOVIL = { width: 390, height: 844 };
-const RUTAS = ["dashboard", "ventas", "productos", "inventario", "caja", "reportes", "usuarios", "configuracion"];
+const RUTAS = process.env.CAPTURAS_RUTAS
+  ? process.env.CAPTURAS_RUTAS.split(",")
+  : ["dashboard", "ventas", "productos", "inventario", "caja", "reportes", "usuarios", "configuracion"];
 
 const navegador = await chromium.launch();
 const errores = [];
@@ -57,6 +59,19 @@ try {
     await pagina.fill("#login-password", PASSWORD);
     await pagina.click("#btn-entrar");
     await pagina.waitForSelector("#vista-app:not(.d-none)", { timeout: 25000 });
+
+    if (vista === ESCRITORIO) {
+      await pagina.goto(`${indice}#/dashboard`, { waitUntil: "domcontentloaded" });
+      await pagina.waitForSelector("#btn-identidad", { state: "attached", timeout: 20000 });
+      await pagina.click("[aria-label='Menú de usuario']");
+      await pagina.click("#btn-identidad");
+      await pagina.waitForSelector(".modal.show .cultura-grid img", { timeout: 10000 });
+      await pagina.waitForTimeout(700);
+      await pagina.screenshot({ path: join(SALIDA, "identidad-escritorio.png") });
+      console.log("OK · ventana identidad (escritorio)");
+      await pagina.keyboard.press("Escape");
+      await pagina.waitForTimeout(400);
+    }
 
     for (const ruta of RUTAS) {
       await pagina.goto(`${indice}#/${ruta}`, { waitUntil: "domcontentloaded" });

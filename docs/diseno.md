@@ -63,6 +63,15 @@ desactivado: Young Serif tiene un solo peso y no se engrosa artificialmente.
 
 ## 4. Recursos culturales
 
+La investigación de fuentes, símbolos descartados y licencias está en
+[cultura-afroesmeraldena.md](cultura-afroesmeraldena.md).
+
+Fotografías de referencia (Wikimedia Commons, CC BY-SA 3.0, autor Jen), en
+ssets/referencias/: marimba (fondo del inicio de sesión), bombo, instrumentos
+y cestería (ventana «Identidad afroesmeraldeña», en el menú del usuario).
+
+Íconos Lucide (ISC) incrustados en el CSS: bombo, olas, palmera y selva.
+
 Todos son SVG vectoriales, creados para este proyecto, y están en `assets/cultura/`:
 
 | Archivo | Dónde aparece |

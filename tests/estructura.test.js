@@ -88,6 +88,36 @@ test("las funciones transaccionales bloquean filas antes de descontar stock", ()
   assert.doesNotMatch(sql, /double precision|float8|real\b/i);
 });
 
+test("los recursos visuales y culturales existen en el proyecto", () => {
+  const esperados = [
+    "assets/logo.svg",
+    "assets/cultura/tejido-rombos.svg",
+    "assets/cultura/tejido-banda.svg",
+    "assets/referencias/marimba-esmeraldas.jpg",
+    "assets/referencias/bombo-esmeraldas.jpg",
+    "assets/referencias/instrumentos-esmeraldas.jpg",
+    "assets/referencias/tejido-esmeraldas.jpg",
+    "assets/iconos/LICENCIA-lucide-ISC.txt",
+    "css/fonts/Manrope.ttf",
+    "css/fonts/YoungSerif.ttf",
+    "docs/cultura-afroesmeraldena.md",
+  ];
+  for (const ruta of esperados) {
+    assert.ok(existsSync(join(RAIZ, ruta)), `falta ${ruta}`);
+  }
+  const usados = leer("css/styles.css").match(/assets\/[^"')]+\.(?:jpg|svg)/g) || [];
+  assert.ok(usados.length >= 4, "el CSS debe usar los recursos culturales");
+  for (const ruta of new Set(usados)) {
+    assert.ok(existsSync(join(RAIZ, ruta.replace(/^\.\.\//, ""))), `CSS usa ${ruta} y no existe`);
+  }
+});
+
+test("la ventana de identidad y su botón están conectados", () => {
+  assert.match(leer("index.html"), /id="btn-identidad"/);
+  assert.match(leer("js/app.js"), /btn-identidad"\)\.addEventListener/);
+  assert.match(leer("js/app.js"), /function abrirIdentidad/);
+});
+
 test("la facturación no simula autorización del SRI", () => {
   const pagina = leer("js/pages/facturacion.js");
   assert.match(pagina, /No autorizado por el SRI/);

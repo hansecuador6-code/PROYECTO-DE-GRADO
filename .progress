@@ -68,5 +68,9 @@ fase: frontend operativo + endurecimiento Electron
 [2026-12-07] OK  · 30/30 unitarias y 12/12 de interfaz tras el rediseño
 [2026-12-07] OK  · Capturas reales con administrador en escritorio y celular (docs/capturas/rediseno)
 [2026-12-07] OK  · Detector de Impeccable: sin alertas salvo un falso positivo documentado
+[2026-12-07] OK  · Investigación cultural: UNESCO, Ministerio de Cultura y Relatos Esmeraldeños (docs/cultura-afroesmeraldena.md)
+[2026-12-07] OK  · Fotos de referencia CC BY-SA en assets/referencias y ventana «Identidad afroesmeraldeña»
+[2026-12-07] OK  · Íconos Lucide (ISC) en el inicio de sesión; incrustados en CSS para funcionar en file://
+[2026-12-07] OK  · 32/32 unitarias y 12/12 de interfaz tras la integración cultural
 [2026-12-07] PEND · Concurrencia, respaldo/restauración e instalador en equipo limpio
 [2026-12-07] INFO · SRI: módulo preparado; autorización real depende de certificado y firma externos

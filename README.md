@@ -20,7 +20,7 @@ usan el mismo backend en Supabase (PostgreSQL + Auth + Storage + RLS).
 | Web publicada | <https://hansecuador6-code.github.io/PROYECTO-DE-GRADO/> |
 | Esquema, RLS, RPC y vistas SQL | Escritos y listos para aplicar |
 | Script consolidado `supabase/aplicar-todo.sql` | Generado |
-| Pruebas unitarias (`node:test`) | 30/30 en verde |
+| Pruebas unitarias (`node:test`) | 32/32 en verde |
 | Pruebas E2E (Playwright) | 12/12 en verde (Chromium + Pixel 7) |
 | Pruebas contra Supabase real | Login, menú por rol, venta y RLS verificados |
 | Edge Function `admin-usuarios` | Desplegada y probada |
@@ -129,7 +129,7 @@ npm run dist    # instalador NSIS en dist/
 ### 6. Pruebas
 
 ```bash
-npm test        # 30 pruebas unitarias
+npm test        # 32 pruebas unitarias
 npm run test:e2e   # 12 pruebas Playwright (Chromium + móvil)
 ```
 
