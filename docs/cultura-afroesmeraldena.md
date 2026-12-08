@@ -88,6 +88,36 @@ Young Serif y Manrope, licencia SIL OFL. Ver `css/fonts/LICENCIA-*.txt`.
 
 ---
 
+### Fotos de fondo por sección (`assets/fondos/`)
+
+Cada módulo muestra una foto distinta en una franja superior. Todas son de Wikimedia
+Commons con licencia CC BY-SA. Se eligieron objetos culturales (joyería, cestería,
+bombo, flautas) y paisajes de Esmeraldas, evitando personas en primer plano. Se
+descartaron fotos de actos oficiales con logotipos y de niños identificables.
+
+| Sección | Archivo | Autor | Licencia |
+| --- | --- | --- | --- |
+| Dashboard | `dashboard.jpg` | Diego Tirira | CC BY-SA 2.0 |
+| Ventas | `ventas.jpg` | Jen | CC BY-SA 3.0 |
+| Caja | `caja.jpg` | Jen | CC BY-SA 3.0 |
+| Inventario | `inventario.jpg` | Diego Tirira | CC BY-SA 2.0 |
+| Clientes | `clientes.jpg` | Jen | CC BY-SA 3.0 |
+| Productos | `productos.jpg` | Jen | CC BY-SA 3.0 |
+| Categorías | `categorias.jpg` | Jen | CC BY-SA 3.0 |
+| Proveedores | `proveedores.jpg` | KelvinLemos | CC BY-SA 3.0 |
+| Compras | `compras.jpg` | KelvinLemos | CC BY-SA 3.0 |
+| Gastos | `gastos.jpg` | Diego Tirira | CC BY-SA 2.0 |
+| Reportes | `reportes.jpg` | Diego Tirira | CC BY-SA 2.0 |
+| Facturación | `facturacion.jpg` | Diego Tirira | CC BY-SA 2.0 |
+| Usuarios | `usuarios.jpg` | Diego Tirira | CC BY-SA 2.0 |
+| Configuración | `configuracion.jpg` | Diego Tirira | CC BY-SA 2.0 |
+| Auditoría | `auditoria.jpg` | Jusezam | CC BY-SA 3.0 |
+
+Las fotos de Compras y Usuarios muestran personas lejanas o en silueta. Las fotos
+se reducen a 1200 px de ancho y se comprimen en JPEG de calidad 78.
+
+Vista de conjunto: `docs/capturas/fondos-todas-las-secciones.png`.
+
 ## 5. Obligaciones de las licencias
 
 - **CC BY-SA:** hay que dar crédito al autor, enlazar la licencia y, si se

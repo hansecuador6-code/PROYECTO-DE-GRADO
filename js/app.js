@@ -80,6 +80,9 @@
 
       this.ruta = ruta;
 
+      const banda = document.getElementById("banda-seccion");
+      if (banda) banda.style.backgroundImage = `url("assets/fondos/${ruta}.jpg")`;
+
       const item = NAV.flatMap((g) => g.items).find((i) => i.ruta === ruta);
       document.getElementById("titulo-pagina").textContent = (item && item.titulo) || def.titulo || ruta;
       document.getElementById("subtitulo-pagina").textContent = (item && item.sub) || def.subtitulo || "";

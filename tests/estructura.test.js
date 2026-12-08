@@ -112,6 +112,19 @@ test("los recursos visuales y culturales existen en el proyecto", () => {
   }
 });
 
+test("cada sección del sistema tiene su foto de fondo", () => {
+  const secciones = ["dashboard", "ventas", "caja", "inventario", "clientes", "productos",
+    "categorias", "proveedores", "compras", "gastos", "reportes", "facturacion",
+    "usuarios", "configuracion", "auditoria"];
+  const rutasNav = [...leer("js/app.js").matchAll(/ruta: "([a-z]+)"/g)].map((m) => m[1]);
+  for (const s of secciones) {
+    assert.ok(rutasNav.includes(s), `la sección ${s} no está en el menú`);
+    assert.ok(existsSync(join(RAIZ, "assets", "fondos", `${s}.jpg`)), `falta la foto de ${s}`);
+  }
+  assert.match(leer("index.html"), /id="banda-seccion"/);
+  assert.match(leer("js/app.js"), /assets\/fondos\/\$\{ruta\}\.jpg/);
+});
+
 test("la ventana de identidad y su botón están conectados", () => {
   assert.match(leer("index.html"), /id="btn-identidad"/);
   assert.match(leer("js/app.js"), /btn-identidad"\)\.addEventListener/);
