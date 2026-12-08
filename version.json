@@ -1,5 +1,5 @@
 {
-  "version": "1.0.3",
-  "url": "https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.3",
-  "notas": "Nuevo: foto para cada producto (se ve en productos y en el punto de venta). Nuevo: campo para escribir el nombre del cliente al vender; aparece en el comprobante y en el historial."
+  "version": "1.0.4",
+  "url": "https://github.com/hansecuador6-code/PROYECTO-DE-GRADO/releases/tag/v1.0.4",
+  "notas": "Nuevo diseño visual con identidad afroesmeraldeña: paleta, tipografías y logo. El inicio de sesión muestra fotos de marimba e íconos culturales. En el menú del usuario, «Identidad afroesmeraldeña» explica la marimba, el bombo, el cununo y el guasá, con sus créditos."
 }
