@@ -447,7 +447,7 @@ code {
 }
 .banda-seccion::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(251, 245, 232, .9) 0%, rgba(251, 245, 232, .94) 60%, rgba(251, 245, 232, .97) 100%);
+  background: linear-gradient(180deg, rgba(251, 245, 232, .45) 0%, rgba(251, 245, 232, .6) 60%, rgba(251, 245, 232, .82) 100%);
 }
 .main-col { position: relative; z-index: 1; }
 .contenido { position: relative; flex: 1; padding: 1.6rem; max-width: 1500px; width: 100%; margin: 0 auto; }
