@@ -43,6 +43,14 @@
     },
   ];
 
+  const FONDOS_SECCION = {
+    dashboard: "img-0303.jpg", ventas: "img-0305.jpg", caja: "img-0306.jpg",
+    inventario: "img-0307.jpg", clientes: "img-0302.jpg", productos: "img-0304.jpg",
+    categorias: "img-0300.jpg", proveedores: "img-0303.jpg", compras: "img-0305.jpg",
+    gastos: "img-0306.jpg", reportes: "img-0307.jpg", facturacion: "img-0302.jpg",
+    usuarios: "img-0304.jpg", configuracion: "img-0300.jpg", auditoria: "img-0306.jpg",
+  };
+
   const App = {
     ruta: "dashboard",
     canal: null,
@@ -81,7 +89,10 @@
       this.ruta = ruta;
 
       const banda = document.getElementById("banda-seccion");
-      if (banda) banda.style.backgroundImage = `url("assets/fondos/${ruta}.jpg")`;
+      if (banda) {
+        const imagen = FONDOS_SECCION[ruta];
+        banda.style.backgroundImage = imagen ? `url("assets/fondos/${imagen}")` : "none";
+      }
 
       const item = NAV.flatMap((g) => g.items).find((i) => i.ruta === ruta);
       document.getElementById("titulo-pagina").textContent = (item && item.titulo) || def.titulo || ruta;

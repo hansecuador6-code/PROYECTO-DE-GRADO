@@ -117,12 +117,15 @@ test("cada sección del sistema tiene su foto de fondo", () => {
     "categorias", "proveedores", "compras", "gastos", "reportes", "facturacion",
     "usuarios", "configuracion", "auditoria"];
   const rutasNav = [...leer("js/app.js").matchAll(/ruta: "([a-z]+)"/g)].map((m) => m[1]);
+  const app = leer("js/app.js");
   for (const s of secciones) {
     assert.ok(rutasNav.includes(s), `la sección ${s} no está en el menú`);
-    assert.ok(existsSync(join(RAIZ, "assets", "fondos", `${s}.jpg`)), `falta la foto de ${s}`);
+    const asignada = app.match(new RegExp(`${s}: "([^"]+\\.jpg)"`));
+    assert.ok(asignada, `la sección ${s} no tiene imagen asignada`);
+    assert.ok(existsSync(join(RAIZ, "assets", "fondos", asignada[1])), `falta ${asignada[1]}`);
   }
   assert.match(leer("index.html"), /id="banda-seccion"/);
-  assert.match(leer("js/app.js"), /assets\/fondos\/\$\{ruta\}\.jpg/);
+  assert.match(leer("js/app.js"), /assets\/fondos\/\$\{imagen\}/);
 });
 
 test("la ventana de identidad y su botón están conectados", () => {

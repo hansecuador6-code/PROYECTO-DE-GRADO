@@ -88,35 +88,31 @@ Young Serif y Manrope, licencia SIL OFL. Ver `css/fonts/LICENCIA-*.txt`.
 
 ---
 
-### Fotos de fondo por sección (`assets/fondos/`)
+### Ilustraciones de fondo por sección (`assets/fondos/`)
 
-Cada módulo muestra una foto distinta en una franja superior. Todas son de Wikimedia
-Commons con licencia CC BY-SA. Se eligieron objetos culturales (joyería, cestería,
-bombo, flautas) y paisajes de Esmeraldas, evitando personas en primer plano. Se
-descartaron fotos de actos oficiales con logotipos y de niños identificables.
+Las secciones muestran de fondo una de siete ilustraciones de la carpeta
+`fotosr` del proyecto. Se muestran con una capa crema casi opaca (alrededor del
+90 %) para que no compitan con los datos.
 
-| Sección | Archivo | Autor | Licencia |
-| --- | --- | --- | --- |
-| Dashboard | `dashboard.jpg` | Diego Tirira | CC BY-SA 2.0 |
-| Ventas | `ventas.jpg` | Jen | CC BY-SA 3.0 |
-| Caja | `caja.jpg` | Jen | CC BY-SA 3.0 |
-| Inventario | `inventario.jpg` | Diego Tirira | CC BY-SA 2.0 |
-| Clientes | `clientes.jpg` | Jen | CC BY-SA 3.0 |
-| Productos | `productos.jpg` | Jen | CC BY-SA 3.0 |
-| Categorías | `categorias.jpg` | Jen | CC BY-SA 3.0 |
-| Proveedores | `proveedores.jpg` | KelvinLemos | CC BY-SA 3.0 |
-| Compras | `compras.jpg` | KelvinLemos | CC BY-SA 3.0 |
-| Gastos | `gastos.jpg` | Diego Tirira | CC BY-SA 2.0 |
-| Reportes | `reportes.jpg` | Diego Tirira | CC BY-SA 2.0 |
-| Facturación | `facturacion.jpg` | Diego Tirira | CC BY-SA 2.0 |
-| Usuarios | `usuarios.jpg` | Diego Tirira | CC BY-SA 2.0 |
-| Configuración | `configuracion.jpg` | Diego Tirira | CC BY-SA 2.0 |
-| Auditoría | `auditoria.jpg` | Jusezam | CC BY-SA 3.0 |
+| Archivo | Uso en la aplicación |
+| --- | --- |
+| `img-0300.jpg` | Categorías, Configuración |
+| `img-0302.jpg` | Clientes, Facturación |
+| `img-0303.jpg` | Dashboard, Proveedores |
+| `img-0304.jpg` | Productos, Usuarios |
+| `img-0305.jpg` | Ventas, Compras |
+| `img-0306.jpg` | Caja, Gastos, Auditoría |
+| `img-0307.jpg` | Inventario, Reportes |
 
-Las fotos de Compras y Usuarios muestran personas lejanas o en silueta. Las fotos
-se reducen a 1200 px de ancho y se comprimen en JPEG de calidad 78.
+**Origen y derechos: no verificados.** Son ilustraciones sin autor ni licencia
+en la carpeta. Antes de publicar la aplicación hay que confirmar que el
+proyecto tiene derecho a usarlas. Además, `img-0302` parece un retrato
+dibujado de una persona real y `img-0307` parece una escena del Caribe
+colombiano, no de Ecuador. Si no se confirman los derechos, deben reemplazarse
+por imágenes con licencia abierta.
 
-Vista de conjunto: `docs/capturas/fondos-todas-las-secciones.png`.
+Los colores de referencia de estas ilustraciones (amarillo sol, turquesa,
+coral, naranja tierra, cacao) forman parte de la paleta: ver `docs/diseno.md`.
 
 ## 5. Obligaciones de las licencias
 

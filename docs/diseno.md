@@ -48,6 +48,20 @@ Variaciones: `--selva-700`, `--marimba-600`, `--tierra-600`, `--crema-claro`,
 
 ---
 
+### Colores de referencia (ilustraciones de la carpeta `fotosr`)
+
+| Color | Código | Uso |
+| --- | --- | --- |
+| Amarillo sol | `#F4C430` | Botón principal, selección del menú, avatar |
+| Turquesa | `#1FC7B8` | Íconos informativos, alertas de información, gráficos |
+| Coral | `#E9A0A0` | Íconos secundarios, gráficos |
+| Naranja tierra | `#9C3D30` | Gráficos (variante de rojo tierra) |
+| Cacao | `#6B3A1E` | Íconos de advertencia y avatares suaves |
+
+Todos los pares texto-fondo se han comprobado por encima de 4,5 : 1 (texto
+madera sobre amarillo sol: 9,3 : 1; cacao sobre superficie: 9,1 : 1;
+turquesa oscuro sobre superficie: 5,1 : 1).
+
 ## 3. Tipografía
 
 | Uso | Fuente | Licencia |

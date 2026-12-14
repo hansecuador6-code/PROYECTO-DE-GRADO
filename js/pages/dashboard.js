@@ -183,7 +183,7 @@
           labels: top.map((t) => t.nombre),
           datasets: [{
             data: top.map((t) => Number(t.cantidad)),
-            backgroundColor: ["#172C46", "#E9A23B", "#173F35", "#A83D32", "#2F6B57"],
+            backgroundColor: ["#172C46", "#F4C430", "#1FC7B8", "#E9A0A0", "#9C3D30"],
             borderWidth: 0,
             hoverOffset: 4,
           }],
