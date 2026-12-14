@@ -1,7 +1,7 @@
 # Avance del proyecto Bar Escolar
 
 Esta carpeta reúne las capturas y los detalles del avance desde la versión 1.0.0
-hasta la 1.0.5. Cada versión tiene su carpeta con capturas reales y un archivo
+hasta la 1.0.6. Cada versión tiene su carpeta con capturas reales y un archivo
 `NOTAS.md` con los cambios, las pruebas y la huella del instalador.
 
 Las capturas de cada versión se tomaron desde el código de esa versión (tomado
@@ -21,6 +21,7 @@ como era entonces.
 | [1.0.3](v1.0.3/NOTAS.md) | 7 dic 2026 | Foto de producto y nombre del cliente en la venta | 30 / 12 | 102 944 753 bytes |
 | [1.0.4](v1.0.4/NOTAS.md) | 8 dic 2026 | Nuevo diseño visual con identidad afroesmeraldeña | 32 / 12 | 103 702 090 bytes |
 | [1.0.5](v1.0.5/NOTAS.md) | 14 dic 2026 | Ilustraciones de fondo por sección y colores de referencia | 33 / 12 | 104 279 952 bytes |
+| [1.0.6](v1.0.6/NOTAS.md) | 14 dic 2026 | Ilustraciones de fondo más visibles | 33 / 12 | 104 279 935 bytes |
 
 Las pruebas unitarias y de navegador se citan según los registros de cada
 versión en `PROGRESS.md`.

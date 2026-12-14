@@ -76,6 +76,10 @@ fase: frontend operativo + endurecimiento Electron
 [2026-12-14] OK  · Release v1.0.5 con .exe, .blockmap y latest.yml; descarga con hash correcto
 [2026-12-14] OK  · electron-updater detecta 1.0.5 desde 1.0.4
 [2026-12-14] OK  · Web publicada sirve version.json 1.0.5
+[2026-12-14] OK  · Versión 1.0.6 compilada: 104 279 935 bytes, SHA-256 24bff4d7…12e3
+[2026-12-14] OK  · Release v1.0.6 con .exe, .blockmap y latest.yml; descarga con hash correcto
+[2026-12-14] OK  · electron-updater detecta 1.0.6 desde 1.0.5
+[2026-12-14] OK  · Web publicada sirve version.json 1.0.6
 [2026-12-14] PEND · Confirmar derechos de las ilustraciones de la carpeta fotosr (sin autor ni licencia)
 [2026-12-07] PEND · Concurrencia, respaldo/restauración e instalador en equipo limpio
 [2026-12-07] INFO · SRI: módulo preparado; autorización real depende de certificado y firma externos
