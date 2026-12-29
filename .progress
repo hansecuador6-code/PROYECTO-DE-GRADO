@@ -80,6 +80,13 @@ fase: frontend operativo + endurecimiento Electron
 [2026-12-14] OK  · Release v1.0.6 con .exe, .blockmap y latest.yml; descarga con hash correcto
 [2026-12-14] OK  · electron-updater detecta 1.0.6 desde 1.0.5
 [2026-12-14] OK  · Web publicada sirve version.json 1.0.6
+[2026-12-29] OK  · Versión 1.0.7 compilada: 104 282 161 bytes, SHA-256 f60374ef…b052
+[2026-12-29] OK  · Release v1.0.7 con .exe, .blockmap y latest.yml; descarga con hash correcto
+[2026-12-29] OK  · Imagen de producto: arrastrar y soltar, botón «Pegar imagen», Ctrl + V y límite de 8 MB
+[2026-12-29] OK  · 35/35 unitarias, 12/12 de interfaz y 9/9 migraciones en PostgreSQL local
+[2026-12-29] OK  · electron-updater detecta 1.0.7 desde 1.0.6
+[2026-12-29] OK  · Web publicada sirve version.json 1.0.7
+[2026-12-29] PEND · Aplicar la migración 009 en Supabase (bucket productos a 8 MB): el PAT disponible fue rechazado (401)
 [2026-12-14] PEND · Confirmar derechos de las ilustraciones de la carpeta fotosr (sin autor ni licencia)
 [2026-12-07] PEND · Concurrencia, respaldo/restauración e instalador en equipo limpio
 [2026-12-07] INFO · SRI: módulo preparado; autorización real depende de certificado y firma externos
