@@ -102,7 +102,7 @@ clave foránea con `ON DELETE CASCADE`.
 | `nombre` | text | no | — | Nombre del producto |
 | `descripcion` | text | sí | — | Detalle |
 | `categoria_id` | uuid FK → `categorias` | sí | — | `ON DELETE SET NULL` |
-| `imagen_url` | text | sí | null | URL pública de la foto en el bucket `productos` (máx. 500 caracteres). Migración 008 |
+| `imagen_url` | text | sí | null | URL pública de la foto en el bucket `productos` (máx. 500 caracteres). Migración 008; el bucket admite hasta 8 MB por imagen (migración 009) |
 | `precio_compra` | numeric(12,2) | no | 0 | Último costo |
 | `precio_venta` | numeric(12,2) | no | 0 | Precio de venta |
 | `stock` | numeric(12,3) | no | 0 | Existencias actuales (≥ 0) |
@@ -423,6 +423,7 @@ npm run sql
 # orden de ejecución manual en Supabase
 001_esquema.sql → 002_funciones.sql → 003_rls.sql
 → 004_vistas.sql → 005_storage.sql → 006_ajustes.sql → 007_permisos.sql
+→ 008_imagen_y_cliente.sql → 009_imagen_8mb.sql
 ```
 
 - Todo es idempotente: se puede volver a ejecutar.

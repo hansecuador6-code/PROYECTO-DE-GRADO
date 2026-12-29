@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, session, ipcMain } = require("electron");
+const { app, BrowserWindow, shell, session, ipcMain, clipboard } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 
@@ -141,6 +141,17 @@ function configurarActualizaciones() {
 
 function registrarIPC() {
   ipcMain.handle("app:version", () => app.getVersion());
+
+  // Imagen del portapapeles para el formulario de productos (botón «Pegar imagen»).
+  ipcMain.handle("portapapeles:leer-imagen", () => {
+    try {
+      const imagen = clipboard.readImage();
+      if (!imagen || imagen.isEmpty()) return null;
+      return imagen.toPNG().toString("base64");
+    } catch (_) {
+      return null;
+    }
+  });
 
   ipcMain.handle("actualizacion:estado", () => estadoActualizacion);
 

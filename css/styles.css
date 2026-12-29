@@ -572,11 +572,35 @@ code {
   object-fit: cover; border: 1px solid var(--borde); background: var(--crema-claro);
 }
 .imagen-producto-preview {
-  width: 96px; height: 96px; flex: 0 0 96px; border-radius: 12px;
+  width: 112px; height: 112px; flex: 0 0 112px; border-radius: 12px;
   border: 1px dashed var(--borde-fuerte); background: var(--crema-claro); overflow: hidden;
-  display: grid; place-items: center; color: var(--madera-tenue); font-size: 1.6rem;
+  display: grid; place-items: center; color: var(--madera-tenue); font-size: 1.8rem;
 }
 .imagen-producto-preview img { width: 100%; height: 100%; object-fit: cover; }
+.imagen-campo { display: flex; flex-direction: column; gap: .55rem; }
+.imagen-soltar {
+  display: flex; align-items: center; gap: 1rem;
+  padding: .8rem .95rem;
+  border: 1.5px dashed var(--borde-fuerte); border-radius: var(--radio);
+  background: var(--crema-claro); cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.imagen-soltar:hover { border-color: var(--marimba); background: var(--superficie); }
+.imagen-soltar:focus-visible { outline: none; border-color: var(--selva); box-shadow: 0 0 0 3px rgba(23, 63, 53, .18); }
+.imagen-soltar.arrastrando {
+  border-color: var(--selva); border-style: solid; background: var(--turquesa-soft);
+  box-shadow: inset 0 0 0 1px var(--selva);
+}
+.imagen-soltar-info { display: flex; flex-direction: column; gap: .12rem; min-width: 0; }
+.imagen-soltar-info strong { font-size: .93rem; color: var(--madera); }
+.imagen-soltar-info span { font-size: .8rem; color: var(--madera-sec); line-height: 1.3; }
+.imagen-soltar-info .imagen-archivo { font-weight: 650; color: var(--selva); }
+.imagen-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.imagen-ayuda { font-size: .76rem; color: var(--madera-sec); }
+.imagen-ayuda kbd {
+  font-size: .7rem; padding: .05rem .3rem; background: var(--crema-claro);
+  border: 1px solid var(--borde); border-radius: 5px; color: var(--madera); box-shadow: none;
+}
 
 .carrito { position: sticky; top: calc(var(--topbar-h) + 1rem); }
 .carrito-items { max-height: 320px; overflow-y: auto; }
@@ -703,6 +727,8 @@ code {
   .card-body { padding: .95rem; }
   .catalogo-productos { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
   .login-form { padding: 1.3rem; }
+  .imagen-soltar { gap: .7rem; padding: .7rem; }
+  .imagen-producto-preview { width: 84px; height: 84px; flex-basis: 84px; font-size: 1.4rem; }
 }
 
 /* ---------- Impresión de comprobantes ---------- */

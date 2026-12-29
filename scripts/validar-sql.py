@@ -115,6 +115,8 @@ def main():
                 select count(*) from information_schema.views where table_schema = 'public'
             """)
             print("vistas public:", cur.fetchone()[0])
+            cur.execute("select id, file_size_limit from storage.buckets order by id")
+            print("buckets:", ", ".join(f"{i}={t}" for i, t in cur.fetchall()))
 
             # Una venta de humo: producto, perfil admin y confirmar_venta
             cur.execute("""

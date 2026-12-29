@@ -53,7 +53,7 @@ test("las migraciones y el script consolidado existen", () => {
   assert.deepEqual(migraciones.sort(), [
     "001_esquema.sql", "002_funciones.sql", "003_rls.sql",
     "004_vistas.sql", "005_storage.sql", "006_ajustes.sql",
-    "007_permisos.sql", "008_imagen_y_cliente.sql",
+    "007_permisos.sql", "008_imagen_y_cliente.sql", "009_imagen_8mb.sql",
   ]);
   const todo = leer("supabase/aplicar-todo.sql");
   for (const rpc of ["confirmar_venta", "confirmar_compra", "abrir_caja", "cerrar_caja",
@@ -77,8 +77,28 @@ test("la migración 008 añade imagen de producto y nombre de cliente sin borrar
 test("el cliente sube imágenes solo con validación de tipo y tamaño", () => {
   const js = leer("js/pages/productos.js");
   assert.match(js, /image\/webp/);
-  assert.match(js, /MAX_IMAGEN_BYTES = 2 \* 1024 \* 1024/);
+  assert.match(js, /MAX_IMAGEN_BYTES = 8 \* 1024 \* 1024/);
   assert.match(js, /storage\.from\(BUCKET_IMAGENES\)\.upload/);
+  assert.match(js, /addEventListener\("drop"/);
+  assert.match(js, /addEventListener\("paste"/);
+  assert.match(js, /Pegar imagen/);
+  assert.match(js, /Arrastra y suelta la imagen aquí/);
+  assert.match(js, /navigator\.clipboard\.read\(\)/);
+  assert.match(js, /leerImagenPortapapeles/);
+});
+
+test("la migración 009 amplía a 8 MB la imagen de producto sin borrar datos", () => {
+  const sql = leer("supabase/migrations/009_imagen_8mb.sql");
+  assert.match(sql, /'productos', 'productos', true, 8388608/);
+  assert.match(sql, /on conflict \(id\) do update/);
+  assert.doesNotMatch(sql, /\bdelete\s+from\b|\btruncate\b|drop table/i);
+  assert.ok(leer("supabase/aplicar-todo.sql").includes("8388608"), "aplicar-todo.sql debe incluir la migración 009");
+});
+
+test("la app de escritorio permite pegar imágenes del portapapeles", () => {
+  assert.match(leer("preload.js"), /leerImagenPortapapeles/);
+  assert.match(leer("main.js"), /clipboard\.readImage\(\)/);
+  assert.match(leer("main.js"), /portapapeles:leer-imagen/);
 });
 
 test("las funciones transaccionales bloquean filas antes de descontar stock", () => {

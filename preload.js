@@ -5,6 +5,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("BE_ESCRITORIO", {
   esEscritorio: true,
   version: () => ipcRenderer.invoke("app:version"),
+  leerImagenPortapapeles: () => ipcRenderer.invoke("portapapeles:leer-imagen"),
   estado: () => ipcRenderer.invoke("actualizacion:estado"),
   comprobar: () => ipcRenderer.invoke("actualizacion:comprobar"),
   descargar: () => ipcRenderer.invoke("actualizacion:descargar"),

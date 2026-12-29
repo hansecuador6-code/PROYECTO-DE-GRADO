@@ -290,3 +290,25 @@ con licencia abierta; se revisaron visualmente y se registraron sus créditos.
 automática con el código marcado como UNLICENSED; queda pendiente de revisión con
 el tutor. Los textos culturales deben validarlos personas de la comunidad.
 
+---
+
+## D-21 · Imagen de producto hasta 8 MB, con arrastrar, pegar o elegir archivo
+
+**Contexto:** el bucket `productos` limitaba las fotos a 2 MB y el formulario solo
+ofrecía un selector de archivo. En la práctica la foto suele estar en el
+explorador o copiada en el portapapeles (captura, imagen de la web).
+
+**Decisión:** subir el límite del bucket `productos` a 8 MB mediante la migración
+no destructiva `009_imagen_8mb.sql` (`on conflict do update`; no toca archivos ni
+datos) y validar tipo y tamaño en el cliente antes de subir. El recuadro del
+formulario de producto acepta arrastrar y soltar, el botón «Pegar imagen» y
+Ctrl + V. En la web se usa `navigator.clipboard.read()`; en Electron se añadió el
+canal IPC `portapapeles:leer-imagen`, que lee la imagen con el módulo `clipboard`
+y la devuelve como PNG en base64, porque la app solo concede al renderer los
+permisos `clipboard-sanitized-write` y `fullscreen`.
+
+**Consecuencias:** la subida sigue ocurriendo al guardar el producto, con la
+misma ruta UUID en Storage y el mismo borrado de la foto anterior. El límite del
+logotipo (bucket `logos`, 2 MB) no cambia. La migración 009 debe aplicarse en
+Supabase antes de subir imágenes de más de 2 MB en producción.
+

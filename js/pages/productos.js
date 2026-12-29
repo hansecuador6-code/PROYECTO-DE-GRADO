@@ -12,7 +12,7 @@
 
   const BUCKET_IMAGENES = "productos";
   const TIPOS_IMAGEN = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
-  const MAX_IMAGEN_BYTES = 2 * 1024 * 1024;
+  const MAX_IMAGEN_BYTES = 8 * 1024 * 1024;
   const PREFIJO_IMAGEN = `/object/public/${BUCKET_IMAGENES}/`;
 
   function rutaImagen(url) {
@@ -136,8 +136,10 @@
     const p = id ? estado.filas.find((x) => x.id === id) : null;
     const cats = estado.categorias.map((c) =>
       `<option value="${c.id}" ${p && p.categoria_id === c.id ? "selected" : ""}>${esc(c.nombre)}</option>`).join("");
+    let limpiarFormulario = null;
 
     UI.modal({
+      alCerrar: () => { if (limpiarFormulario) limpiarFormulario(); },
       titulo: p ? "Editar producto" : "Nuevo producto",
       tamano: "modal-lg",
       contenido: `
@@ -196,19 +198,33 @@
             <input type="number" class="form-control" id="p-minimo" min="0" step="0.001" value="${p ? p.stock_minimo : "0"}" />
           </div>
           <div class="col-12">
-            <label class="form-label" for="p-imagen">Imagen del producto</label>
-            <div class="d-flex align-items-center gap-3">
-              <div class="imagen-producto-preview" id="p-imagen-preview">
-                ${p && p.imagen_url
-                  ? `<img src="${esc(p.imagen_url)}" alt="" />`
-                  : `<i class="bi bi-image"></i>`}
+            <label class="form-label">Imagen del producto</label>
+            <div class="imagen-campo">
+              <div class="imagen-soltar ${p && p.imagen_url ? "con-imagen" : ""}" id="p-imagen-zona" role="button" tabindex="0"
+                   aria-label="Imagen del producto: arrastra y suelta una imagen aquí o haz clic para elegir un archivo">
+                <div class="imagen-producto-preview" id="p-imagen-preview">
+                  ${p && p.imagen_url
+                    ? `<img src="${esc(p.imagen_url)}" alt="" />`
+                    : `<i class="bi bi-image"></i>`}
+                </div>
+                <div class="imagen-soltar-info">
+                  <strong id="p-imagen-titulo">${p && p.imagen_url ? "Imagen actual · arrastra otra para reemplazarla" : "Arrastra y suelta la imagen aquí"}</strong>
+                  <span>o haz clic para elegir un archivo · PNG, JPG o WebP · máximo 8 MB</span>
+                  <span class="imagen-archivo d-none" id="p-imagen-archivo"></span>
+                </div>
               </div>
-              <div class="flex-grow-1">
-                <input type="file" class="form-control form-control-sm" id="p-imagen" accept="image/png,image/jpeg,image/webp" />
-                <div class="form-text">PNG, JPG o WebP · máximo 2 MB.</div>
-                <button type="button" class="btn btn-link btn-sm text-danger p-0 ${p && p.imagen_url ? "" : "d-none"}" id="p-imagen-quitar">
+              <input type="file" class="d-none" id="p-imagen" accept="image/png,image/jpeg,image/webp" />
+              <div class="imagen-acciones">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="p-imagen-elegir">
+                  <i class="bi bi-folder2-open"></i> Elegir archivo
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="p-imagen-pegar">
+                  <i class="bi bi-clipboard2"></i> Pegar imagen
+                </button>
+                <button type="button" class="btn btn-sm btn-link text-danger p-0 ${p && p.imagen_url ? "" : "d-none"}" id="p-imagen-quitar">
                   <i class="bi bi-trash"></i> Quitar imagen
                 </button>
+                <span class="imagen-ayuda">Con una imagen copiada también puedes pulsar <kbd>Ctrl</kbd> + <kbd>V</kbd>.</span>
               </div>
             </div>
           </div>
@@ -220,40 +236,207 @@
       onMount: (el, api) => {
         let archivoNuevo = null;
         let quitarImagen = false;
+        let urlPrevia = null;
+        const errorEl = el.querySelector("#p-error");
         const preview = el.querySelector("#p-imagen-preview");
         const btnQuitar = el.querySelector("#p-imagen-quitar");
+        const zona = el.querySelector("#p-imagen-zona");
+        const inputArchivo = el.querySelector("#p-imagen");
+        const textoArchivo = el.querySelector("#p-imagen-archivo");
+        const tituloZona = el.querySelector("#p-imagen-titulo");
+        const btnElegir = el.querySelector("#p-imagen-elegir");
+        const btnPegar = el.querySelector("#p-imagen-pegar");
 
-        el.querySelector("#p-imagen").addEventListener("change", (e) => {
-          const archivo = e.target.files && e.target.files[0];
-          const errorEl = el.querySelector("#p-error");
+        const tamanoLegible = (bytes) => (bytes >= 1024 * 1024
+          ? `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`
+          : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+
+        function revocarPrevia() {
+          if (urlPrevia) {
+            URL.revokeObjectURL(urlPrevia);
+            urlPrevia = null;
+          }
+        }
+
+        function limpiarVista() {
+          revocarPrevia();
+          archivoNuevo = null;
+          inputArchivo.value = "";
+          preview.innerHTML = `<i class="bi bi-image"></i>`;
+          textoArchivo.textContent = "";
+          textoArchivo.classList.add("d-none");
+          tituloZona.textContent = "Arrastra y suelta la imagen aquí";
+          zona.classList.remove("con-imagen");
+        }
+
+        function procesarImagen(archivo, origen) {
           errorEl.textContent = "";
-          if (!archivo) return;
+          if (!archivo) return false;
           if (!TIPOS_IMAGEN[archivo.type]) {
-            e.target.value = "";
             errorEl.textContent = "La imagen debe ser PNG, JPG o WebP.";
-            return;
+            inputArchivo.value = "";
+            return false;
           }
           if (archivo.size > MAX_IMAGEN_BYTES) {
-            e.target.value = "";
-            errorEl.textContent = "La imagen supera los 2 MB permitidos.";
-            return;
+            errorEl.textContent = "La imagen supera los 8 MB permitidos.";
+            inputArchivo.value = "";
+            return false;
           }
+          revocarPrevia();
           archivoNuevo = archivo;
           quitarImagen = false;
-          preview.innerHTML = `<img src="${URL.createObjectURL(archivo)}" alt="" />`;
+          urlPrevia = URL.createObjectURL(archivo);
+          preview.innerHTML = `<img src="${urlPrevia}" alt="Vista previa de la imagen del producto" />`;
+          tituloZona.textContent = "Imagen lista para guardar";
+          textoArchivo.textContent = `${origen ? `${origen} · ` : ""}${archivo.name || "imagen"} · ${tamanoLegible(archivo.size)}`;
+          textoArchivo.classList.remove("d-none");
+          zona.classList.add("con-imagen");
           btnQuitar.classList.remove("d-none");
+          return true;
+        }
+
+        // --- elegir archivo (clic o teclado en la zona)
+        const abrirSelector = () => inputArchivo.click();
+        zona.addEventListener("click", abrirSelector);
+        zona.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            abrirSelector();
+          }
+        });
+        btnElegir.addEventListener("click", abrirSelector);
+        inputArchivo.addEventListener("change", (e) => {
+          const archivo = e.target.files && e.target.files[0];
+          if (archivo) procesarImagen(archivo, "");
+        });
+
+        // --- arrastrar y soltar sobre el recuadro
+        let arrastres = 0;
+        zona.addEventListener("dragenter", (e) => {
+          e.preventDefault();
+          arrastres++;
+          zona.classList.add("arrastrando");
+        });
+        zona.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+        });
+        zona.addEventListener("dragleave", (e) => {
+          e.preventDefault();
+          arrastres = Math.max(0, arrastres - 1);
+          if (!arrastres) zona.classList.remove("arrastrando");
+        });
+        zona.addEventListener("drop", (e) => {
+          e.preventDefault();
+          arrastres = 0;
+          zona.classList.remove("arrastrando");
+          const archivos = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+          if (!archivos.length) {
+            errorEl.textContent = "Suelta un archivo de imagen PNG, JPG o WebP.";
+            return;
+          }
+          procesarImagen(archivos[0], "Arrastrada");
+        });
+
+        // Evita que el navegador abra la imagen si se suelta fuera del recuadro.
+        const esArrastreDeArchivos = (e) => Boolean(e.dataTransfer)
+          && Array.from(e.dataTransfer.types || []).includes("Files");
+        const evitarArrastre = (e) => {
+          if (esArrastreDeArchivos(e)) e.preventDefault();
+        };
+        const soltarFuera = (e) => {
+          if (!esArrastreDeArchivos(e) || zona.contains(e.target)) return;
+          e.preventDefault();
+          zona.classList.remove("arrastrando");
+          arrastres = 0;
+          errorEl.textContent = "Suelta la imagen dentro del recuadro.";
+        };
+        window.addEventListener("dragover", evitarArrastre);
+        window.addEventListener("drop", soltarFuera);
+
+        // --- pegar desde el portapapeles (botón o Ctrl + V)
+        function archivoDePortapapeles(datos) {
+          if (!datos) return null;
+          if (datos.items) {
+            for (const item of datos.items) {
+              if (item.kind === "file" && TIPOS_IMAGEN[item.type]) {
+                const archivo = item.getAsFile();
+                if (archivo) return archivo;
+              }
+            }
+          }
+          if (datos.files) {
+            for (const archivo of datos.files) {
+              if (TIPOS_IMAGEN[archivo.type]) return archivo;
+            }
+          }
+          return null;
+        }
+
+        function alPegar(e) {
+          const archivo = archivoDePortapapeles(e.clipboardData);
+          if (!archivo) return;
+          e.preventDefault();
+          procesarImagen(archivo, "Pegada");
+        }
+        document.addEventListener("paste", alPegar);
+
+        async function leerImagenDelPortapapeles() {
+          const escritorio = window.BE_ESCRITORIO;
+          if (escritorio && typeof escritorio.leerImagenPortapapeles === "function") {
+            const base64 = await escritorio.leerImagenPortapapeles();
+            if (!base64) return null;
+            const binario = atob(base64);
+            const bytes = new Uint8Array(binario.length);
+            for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+            return new File([bytes], "portapapeles.png", { type: "image/png" });
+          }
+          if (navigator.clipboard && typeof navigator.clipboard.read === "function") {
+            const elementos = await navigator.clipboard.read();
+            for (const elemento of elementos) {
+              const tipo = elemento.types.find((t) => TIPOS_IMAGEN[t]);
+              if (tipo) {
+                const blob = await elemento.getType(tipo);
+                return new File([blob], `portapapeles.${TIPOS_IMAGEN[tipo]}`, { type: tipo });
+              }
+            }
+            return null;
+          }
+          return undefined;
+        }
+
+        btnPegar.addEventListener("click", async () => {
+          errorEl.textContent = "";
+          let archivo;
+          try {
+            archivo = await leerImagenDelPortapapeles();
+          } catch (_error) {
+            errorEl.textContent = "No se pudo leer el portapapeles. Permite el acceso cuando el navegador lo pida o pulsa Ctrl + V con la imagen copiada.";
+            return;
+          }
+          if (archivo === undefined) {
+            errorEl.textContent = "Este navegador no permite leer el portapapeles con un botón. Copia la imagen y pulsa Ctrl + V.";
+          } else if (!archivo) {
+            errorEl.textContent = "El portapapeles no tiene una imagen PNG, JPG o WebP.";
+          } else {
+            procesarImagen(archivo, "Portapapeles");
+          }
         });
 
         btnQuitar.addEventListener("click", () => {
-          archivoNuevo = null;
+          limpiarVista();
           quitarImagen = true;
-          el.querySelector("#p-imagen").value = "";
-          preview.innerHTML = `<i class="bi bi-image"></i>`;
           btnQuitar.classList.add("d-none");
         });
 
+        limpiarFormulario = () => {
+          document.removeEventListener("paste", alPegar);
+          window.removeEventListener("dragover", evitarArrastre);
+          window.removeEventListener("drop", soltarFuera);
+          revocarPrevia();
+        };
+
         el.querySelector("#p-guardar").addEventListener("click", async (ev) => {
-          const errorEl = el.querySelector("#p-error");
           errorEl.textContent = "";
           const datos = {
             codigo: el.querySelector("#p-codigo").value.trim(),
